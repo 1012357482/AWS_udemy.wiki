@@ -78,8 +78,58 @@ ALB tiene el cruzado activado pero para el NLB y GLB esta desactivado y cobra su
 ### Certificados SSL.
 Acá los certificados se configuran en el ELB,  y para el ALB se puede adjuntar varios certificados SSL para múltiples dominios esto usando
 el protocolo SNI, 
+
+### ASG
+Se refiere al aumento o disminución de recursos (ejm EC2) de acuerdo a las necesidades del sistema. 
+
+
+### Políticas de escalados en los ASG.
+
 ## 3. **Revisa lo que No Entiendes**
-  
+  + Sólo el Network Load Balancer proporciona tanto un nombre DNS estático como una IP estática. Mientras que el Application Load Balancer proporciona un nombre DNS estático, pero NO una IP estática. El motivo es que AWS quiere que tu Elastic Load Balancer sea accesible mediante un endpoint estático, aunque cambie la infraestructura subyacente que gestiona AWS.
+
++ Cuando utilices un Application Load Balancer para distribuir el tráfico a tus instancias EC2, la dirección IP desde la que recibirás las peticiones serán las direcciones IP privadas del ALB. Para obtener la dirección IP del cliente, el ALB añade una cabecera adicional llamada X-Forwarded-For que contiene la dirección IP del cliente.
+
++ Cuando activas las comprobaciones de estado del ELB, tu ELB no enviará tráfico a instancias EC2 que no estén sanas (colapsadas).
+
+
++ Network Load Balancer proporciona el mayor rendimiento y la menor latencia si tu aplicación lo necesita.
+
++ Los Application Load Balancer *NO* soportan los protocolos TCP y UDP.
+
++ Los ALB pueden dirigir el tráfico a diferentes grupos de destino en función de la ruta URL, el nombre de host (hostname), las cabeceras HTTP y las strings de consulta.
+
++ No se pueden adjuntar IP elastticas a un ALB.
+
++ Los siguientes nombres de cookies están reservados por el ELB (AWSALB, AWSALBAPP, AWSALBTG).
+
++ Un aplication load balancer no le puede apuntar a un Grupo de destion que sea o network load balancer.
+
++ Cuando el Load Balancer entre zonas está activado, el ELB distribuye el tráfico uniformemente entre todas las instancias EC2 registradas en todas las AZ.
+
++ La indicación del nombre del servidor SNI es una función que permite a los Application Load Balancer y de los Network Load Balancer  cargar varios certificados SSL en una escucha.
+
++ La Indicación de Nombre de Servidor (SNI) te permite exponer varias aplicaciones HTTPS, cada una con su propio certificado SSL, en el mismo receptor. Más información: https://aws.amazon.com/blogs/aws/new-application-load-balancer-sni/
+
++ El Auto Scaling Group no puede superar la capacidad máxima (que hayas configurado) durante los eventos de escalado.
+
++ Puedes configurar el Auto Scaling Group para que determine el estado de las instancias EC2 basándose en las comprobaciones de estado del Application Load Balancer en lugar de en las comprobaciones de estado de EC2 (por defecto). Cuando una instancia EC2 no supera las comprobaciones de estado del ALB, se marcará como no saludable y se cerrará mientras el ASG lanza una nueva instancia EC2.
+
+### Políticas de Escalado en Auto Scaling Groups
+
+1. **Política de Escalado Simple (Simple Scaling):**
+   - Escala el número de instancias en respuesta a la activación de alarmas de CloudWatch.
+
+2. **Política de Escalado por Pasos (Step Scaling):**
+   - Ajusta el número de instancias en niveles o pasos según umbrales específicos de métricas. Ejemplo si supera cierto uso i.e 70% se agregan nuevas instancias.
+
+3. **Política de Escalado Programado (Scheduled Scaling):**
+   - Ajusta el número de instancias en momentos específicos según un calendario predefinido.
+
+4. **Política de Escalado Basada en Seguimiento de Destino (Target Tracking Scaling):**
+   - Mantiene una métrica específica en un nivel objetivo ajustando automáticamente el número de instancias. uso promedio de cpu 50% por ejemplo
+
+
 ## 4. **Simplifica y Usa Analogías**
    
 
