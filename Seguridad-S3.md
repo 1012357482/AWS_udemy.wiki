@@ -90,18 +90,27 @@
 
 ## 6. URL Prefirmadas de S3
 - **Definición**: Las URL prefirmadas permiten a los usuarios compartir acceso temporal a un objeto S3 sin necesidad de hacer el bucket o el objeto público.
+    + Tienen tiempo de vida .
+    + Se heredan los permisos del usuario que creo la url con GET/PUT.
 - **Métodos**: Generar una URL prefirmada utilizando las credenciales de IAM, especificando un tiempo de expiración.
 - **Por qué y para qué**: Controla el acceso a los objetos, permitiendo compartir archivos de forma segura y por un tiempo limitado.
-- **Caso de uso**: Cuando necesitas compartir un archivo con un cliente o colaborador sin exponer todo el bucket o el objeto indefinidamente.
+- **Caso de uso**: Cuando necesitas compartir un archivo con un cliente o colaborador sin  exponer todo el bucket o el objeto indefinidamente.
 
 ## 7. Puntos de Acceso (S3 Access Points)
 - **Definición**: Los puntos de acceso en S3 son una forma de gestionar el acceso a un bucket de S3 mediante la creación de endpoints con políticas personalizadas.
+   + Debe tener una dns
+   + Debe usar políticas de punto de acceso.
+   + Se puede definir el punto de acceso solo para ser accesible dentro de la VPC.
+        + Se debe crear un VPC endpoint, para acceder al punto de acceso.
+        + La política de endpoint de la VPC debe permitir el acceso al bucket de destino y al punto de acceso..
 - **Métodos**: Crear y configurar puntos de acceso para un bucket S3, cada uno con su propia política de acceso.
 - **Por qué y para qué**: Simplifica la gestión de acceso a grandes entornos multiusuario, permitiendo definir reglas de acceso más específicas.
 - **Caso de uso**: Útil en entornos donde múltiples aplicaciones o equipos necesitan acceder a los mismos datos, pero con diferentes permisos.
 
 ## 8. Objeto S3 Lambda
 - **Definición**: Esta característica permite activar una función Lambda en respuesta a eventos en un bucket S3, como la carga de un nuevo objeto.
+    + Debe poder configurársele un punto de acceso lambda de objeto S3.
+    + 
 - **Métodos**: Configurar un bucket S3 para enviar notificaciones a una función Lambda en respuesta a eventos específicos.
 - **Por qué y para qué**: Automatiza el procesamiento de datos, como la transformación de archivos o la ejecución de validaciones, inmediatamente después de que ocurran ciertos eventos.
 - **Caso de uso**: Procesamiento automático de imágenes o documentos después de ser subidos a S3, como convertir formatos de archivo o realizar análisis de contenido.
