@@ -53,20 +53,35 @@
 
 ## 2. Cifrado S3 por Defecto
 - **Definición**: El cifrado S3 por defecto permite configurar un bucket de S3 para que todos los objetos nuevos sean cifrados automáticamente sin necesidad de especificar opciones de cifrado durante la carga.
+
 - **Por qué y para qué**: Simplifica la aplicación de políticas de cifrado, asegurando que todos los datos están protegidos sin intervención manual.
 - **Caso de uso**: Configurar un bucket para almacenar datos personales donde cada objeto nuevo debe estar cifrado automáticamente según políticas de cumplimiento.
+    - Las políticas de bukets se evaluan antes que las políticas de cifrado.
+    - Uno puede forzar el cifrado de los objetos con una pólitica de bucket.
+    - Es por eso que se usa la opción de cifrado por defecto en S3.
 
 ## 3. S3 CORS (Cross-Origin Resource Sharing)
 - **Definición**: CORS en S3 permite a los recursos en un bucket ser accedidos desde dominios externos al dominio de origen, respetando las reglas de seguridad del navegador.
 - **Métodos**: Configuración de políticas CORS en el bucket S3 para definir qué dominios pueden acceder y qué métodos HTTP pueden usar.
 - **Casos de uso**: Cuando necesitas que una aplicación web cargue recursos como imágenes o videos desde un bucket S3 que está en un dominio diferente.
+- **caracteristicas**
+   - CORS: Compartición de recursos por orgien cruzado, i.e se hace una petición a un servidor externo.
+   - Origen = esquema (Protocolo) + host (Dominio) + puerto ejemplo(https\\www.example.com:80)
+   - Mecanismo basado en el navegador web.
+   -  Se deben tener habilitadas las cabeceras CORS correctas en el bucket s3, cuando el cliente hace una petición de origen cruzado.
 
 ## 4. S3 MFA Delete
 - **Definición**: MFA Delete es una característica de S3 que requiere autenticación multifactor (MFA) para eliminar versiones de objetos o cambiar la configuración del bucket.
 - **Métodos**: Configurar MFA en un bucket y habilitar MFA Delete, lo que exige la autenticación con un dispositivo MFA para realizar ciertas acciones.
 - **Por qué y para qué**: Protege contra eliminaciones accidentales o maliciosas de objetos, especialmente en escenarios de alta seguridad.
 - **Caso de uso**: Ideal para datos críticos donde la eliminación accidental o malintencionada debe ser altamente controlada.
-
+                 + Eliminar permanentemente la versión de un objeto.
+                 + Suspender el contro de versiones en el bucket.
+                 + Para usar MFA delete el control de versiones debe estar activado en el bucket.
+                 + Solo el propietario del bucket (root) puede activar/desactivar MFA delete.
+   + Pero MFA, no será necesario para :
+                 + Habilitar el control de versiones.
+                 + Listar las versiones eliminadas.
 ## 5. S3 Access Logs
 - **Definición**: Los Access Logs de S3 registran todas las solicitudes realizadas a un bucket, proporcionando un historial detallado de las acciones realizadas en los objetos.
 - **Métodos**: Configurar los logs de acceso en un bucket, indicando un bucket de destino donde se almacenarán los registros.
