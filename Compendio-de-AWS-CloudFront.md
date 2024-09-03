@@ -27,6 +27,11 @@ CloudFront almacena en caché el contenido en edge locations, lo que permite una
 **Funcionamiento:**
 - **TTL (Time-to-Live):** Determina cuánto tiempo se almacena el contenido en la caché antes de verificar si hay actualizaciones en el origen.
 - **Políticas de Caché Personalizadas:** Permiten definir reglas específicas para el almacenamiento en caché, como cuándo y cómo invalidar la caché.
+- Las políticas de cache se enfocan en detalles propios del almacenamiento de la cache como TTL(Tiempo de vida de un objeto en la cache).
+      - Controla cómo y cuánto tiempo se almacena el contenido en las edge locations de CloudFront, optimizando el rendimiento para contenido estático.
+- Política de petición de origen: Especifica que debe enviar al origen para hacer una solicitud, cuando Cloudfront no tiene un objeto en la cache. 
+      - Controla qué información (como cabeceras, cookies y query strings) se envía al servidor de origen cuando CloudFront no tiene el contenido en caché, asegurando respuestas personalizadas o dinámicas. 
+ HTTP(Tipos de cabezaras http que se pueden considerar), QueryStrings(Evalúa el contenido de las URL'S) además de las Cookies(Información sobre sesiones)
 
 **Ventajas:** 
 - Mejora de la velocidad y la eficiencia en la entrega de contenido.
@@ -43,6 +48,8 @@ La invalidación es el proceso de eliminar un objeto almacenado en caché en las
 **Funcionamiento:**
 - Se pueden solicitar invalidaciones para uno o varios objetos específicos, o para toda la caché de una distribución.
 - Es útil cuando el contenido en el origen cambia y necesitas actualizar rápidamente lo que está en la caché.
+- Invalidan la cache desde el origen.
+- 
 
 **Ventajas:** 
 - Control preciso sobre el contenido almacenado en caché.
@@ -75,6 +82,7 @@ Integrar CloudFront con ALB permite utilizar CloudFront para la entrega global d
 **Funcionamiento:**
 - CloudFront almacena en caché contenido estático y envía solicitudes dinámicas al ALB.
 - ALB distribuye el tráfico entrante entre las instancias de backend.
+- Funciona dejando por ejemplo el contenido estatico en las cache de las edgeloctions y temas que sean de contenido dinámico si se envían al origen(ALB o EC2).
 
 **Caso de Uso:** 
 Aplicaciones web que manejan contenido estático y dinámico, mejorando la eficiencia y escalabilidad.
