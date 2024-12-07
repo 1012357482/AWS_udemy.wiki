@@ -7,6 +7,9 @@ AWS CloudFront es un servicio de red de distribución de contenido (CDN) que ent
 - **Distribución:** Define la configuración de entrega de contenido a través de CloudFront.
 - **Edge Locations:** Son servidores distribuidos globalmente donde CloudFront almacena en caché el contenido.
 - **Origen:** El servidor desde donde CloudFront obtiene el contenido original si no está en caché.
+              : Los tipos de origen pueden ser, buckets S3, y cualquier origen http como s3(sitios web estaticos), ALB.
+
+
 
 **Caso de Uso:** 
 Mejora la velocidad de carga de sitios web y aplicaciones distribuyendo contenido estático y dinámico a nivel global.
