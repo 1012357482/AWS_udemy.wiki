@@ -229,13 +229,31 @@ Llave temporal que funciona solo durante un tiempo específico y para una puerta
 **Definición:** 
 - Los conceptos avanzados de CloudFront incluyen características como políticas de caché personalizadas, integración con Lambda@Edge, y opciones avanzadas de seguridad como AWS Shield y WAF.
 
+**Lambda@Edge y  CloudFront Functions**
+Funcionalidades encargadas de ejecutar código en respuesta a eventos de cloudFront.
+- **Lambda@Edge**: Se utiliza para tareas más robustas, acceso a la red. Soporta lenguajes(Pyton y Node.JS), 
+
+- ** CloudFront Functions**: Capacidad de procesamiento livianda ideal para cargas livianas 
+
 - hay tres clases de precio(Todas, todas menos las caras y solo las económicas.)
 - De acuerdo a los comportamientos de la cache se puede enrutar a distintos orígenes, esto basado en un patrón de ruta(/*, /imagenes , etc), se puede enviar a varios destinos EC2.
 - Multiples origenes: Se puede configurar tener varios origenes (ejemplo EC2 y S3) si falla un origen y le da código de respuesta al cloudfront se puede configurar de inmediato otro.
 
+- CloudFront siempre valida primero la cache 
+- Valida cada objeto  de la cacha mediante la clave de cache.
+- Si se actualiza el origen, se debe tambien actualizar la cache, esto no se hace inmediatamente se debe hacer una invalidación de cache.
+- Una forma de invalidar la cache es usar la api CreateInvalidation
+- La clave de cache es un id, su estructura es hostname+ parte recurso url.
+- La cache tiene un tiempo de duración el milisegundos se denomina timetolive(ttl)
+- La cache puede estar basada en :
+  - Cabeceras HTTP:  No se debe especificar alguna o se puede usar una lista blanca(ip's, dns, e-mail etc).
+  - Cookies: no especifica cual, o lista blanca o inlcuir todas excepto
+  - Strings de consulta: 
+  - El ttl puede varia de 0 sgundos a 1 años uno establece el origen en algo llamado cache-contrl 
+
 **Funcionamiento:**
-- **Lambda@Edge:** Ejecuta funciones Lambda en las edge locations para personalizar la entrega de contenido.
-- **Políticas de Caché Personalizadas:** Permiten un control detallado sobre cómo y cuándo se almacena en caché el contenido.
+- **Lambda@Edge:** Ejecuta funciones Lambda en las edge locations para personalizar la entrega de contenido. Deben ser creadas en us-east-1, Utilizada usualmente para respuestas y solicitudes del origen.
+- **Políticas de Caché Personalizadas:** Permiten un control detallado sobre cómo y cuándo se almacena en caché el contenido ideal para solicitudes HTTP no tiene acceso a archivos.
 - **AWS Shield y WAF:** Protegen contra ataques DDoS y amenazas de aplicaciones web.
 
 **Ventajas:** 
