@@ -9,16 +9,27 @@ Es un servicio sin servidor, serveless.
 **Beneficios de AWS Lambda**
 
 > Precios sencillos.
+
      * Paga por solicitud y tiempo de computación.
-     * Capa gratuita de 1'000.000 de solicitudes y 400.000 gb de tiempo de computación.
+     
+* Capa gratuita de 1'000.000 de solicitudes y 400.000 gb de tiempo de computación.
+
 > Integrado con todo el conjunto de servicios de aws.
+
 > Dirigido por eventos, i.e la lambda se invocan por eventos.
+
 > Integrado con muchos lenguajes de progración 
+
 > Posee una falic monitorización desde cloud watch.
+
 > Por funciones se ofrecen hasta 10 GB de RAM.
+
 > lambda puede llegar a como maximo 15 minutos de ejecución
+
 > En la parte de monitoreo de la lambda, es donde se evidencia la conexión de lambda con sus logs (cloudWatch).
+
 > CloudWatch registra todos los eventos de la función lambda.
+
 > Es proporcional la ram aumenta la CPU y la red.
 
 **Soporte del lenguaje en AWS**
