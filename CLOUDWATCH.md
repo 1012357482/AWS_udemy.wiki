@@ -14,6 +14,8 @@ Visión a alto nivel.
 
 - Metricas, recopila y realiza un seguimiento de las metricas.
 
+- sus logs nunca caducan, amenos que se defina una politica de vida o retención
+
 ### Metricas CloudWatch
 
    + Proporciona metricas para todos los servicios de AWs.   
