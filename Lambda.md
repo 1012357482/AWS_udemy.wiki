@@ -75,7 +75,68 @@ Es un servicio sin servidor, serveless.
           * Amazon Lex
           * Amazon Alexa
           * Amazon Kinesis data fire hose
+
+## Integración de lambda con ALB
+
+* Integración potente que me permite exponer una Lambda con un endpoint (http/s)
+
+*  Se hace mediante lambda con ALB o un API GATEWAY
+
+* Para esto la función lambda debe estar registrada en un grupo de destino(targetGroup)
+
+          * Target group: conjunto de recursos (como instancias EC2, direcciones IP o funciones Lambda)
+
+cliente ->https-> ALB -> invokaciones syncronas -> Lambda.
+
+## De ALB a Lambda es un payloda de HTTP a JSON
+
+Donde se debe tener en cuenta: 
+
+          * tener en cuenta el valor del target group
+
+          * metodo y ruta http
+
+          * Parametros de cadena de consulta(pares clave/valor)
+
+          * Cabeceras como clave valor 
+
+          * Cuerpo(post put) base &$
+
+##  De Lambda a ALB: JSON a HTTP
+
+          * tener en cuenta el codigo de estado status,eje 0200
+
+          * luego cabeceras con claves par y valor
+
+          * finalemnte el cuerpo del mensaje
+
+## Encabezados Multivalores en ALB.
+
+     * ALB soporta multivalores de cabecera(Info sobre el servidor, conexión, caracteristicas del contenido, Cache, etc).
+
+     * Cuando se habilitan estos parámetros, se muestran como arrays dentro de los objetos de evento y respuesta de AWS Lambda.
+
+          * las cabezeras son los valores indexados en una url y se dejan en un objeto json.
+
+          *
+
+          *
+     
+
+          *
+
+          *
+
+          *
+
+          *
+  
+   
+     *  
+    
+
+     * 
+
 *
+
 *
-*
-**
