@@ -299,3 +299,322 @@ Visión a alto nivel.
 	- Sirve para recuperar instancias EC2.
 	
 	- Recuperación: La mista IP privada, pública
+
+### X-ray Instrumentación y conceptos.
+
+		- Instrumentar significa medir el rendimiento del producto, diagnosticar errores y escribir información de rastreo.
+
+		- Para instrumetar el código de la aplicación, utilizar el SDK de X-ray.
+
+		- Muchos SDK, sólo requieren cambios de configuración.
+
+		- Puedes modificar el código de la aplicación para personalizar y anotar lo datos que el SDK, envia a x-ray		- Usando:					- interceptores					- filtros					- middleware.					- manejadores.
+
+		- Conceptos:	
+			
+			- Segmentos    : Cada aplicación y servicio los envia, datos recopilados sobre una solicitud especifica.	
+			
+			- Subsegmentos : Detalles adicionales sobre llamadas a servicios downstream(otros servicios)	
+			
+			- Rastreo      : Segmentos reunidos para formar un rastreo de extremo a extremo.	
+			
+			- Muestreo     : Disminuye la cantidad de peticiones enviadas a x-ray, guarda muestra representativa de las solicitudes.	
+			
+			- Anotaciones  : pares clave-valor utilizdos para indexar las traza y utilizarlas con filtros.	
+			
+			- Metadatos    : Pares de valores clave, no indexados, no utilizados para búsquedas.	
+			
+			- El demonio / agente x-ray : Configuración para enviar trazas a cuentas cruzadas.			
+			
+			- Asegúrate de que hayan permisos IAM, el agente asumira el rol.			
+			
+			- Esto permite tener una cuenta central para las trazas de la aplicación.
+			
+#### Reglas de muestreo.	
+
+			- controla la cantidad de datos que registra.	
+			
+			- se puede modificar las reglas de muestreo sin cambiar el código.	
+			
+			- Por defecto, el SDK de X-ray registra la primera peticia cada segudo y 5% de las peticiones adicionales.	
+			
+			- El deposito o reservoir, es el registro de al menos una traza cada segundo mientras el servicio este sirviendo peticiones.	
+			
+			- El 5% es el rate(tasa) a la que se muestrean las peticiones que se superan el tamaño de reserva.	
+			
+			- Se pueden crear las propias reglas de muestreo con las funciones reservoir(deposito) y el rate (tasa)	
+			
+### API de escritura de X-ray.
+	
+			- Esta API es utilizada por el demonio x-ray	
+			
+			- Entre las acciones que se pueden realizar desde una poltica estan:		
+			
+			- De escritura.					
+					
+					+ PutTraceSegmentes: sube documentos a x-ray			
+					
+					+ PutTelemetryRecords: Es utilizada por el demonio de x-rey para telemetrica(Cantidad de segmentos recibidos, rechazados y errores de conexión con el backend)					
+					
+			- SegmentsReceivendCount  : Indica cantidad de segmentos recibidos. 					
+					
+			- Segments RejectedCounts : Indica cantidad de segmentos rechazados.					
+					
+			- BackendConnectionErrors : Errores de conexión con el backend.			
+				
+					+ GetSamplingRules: Recupera todas las reglas de muestreo(son las que determinan, cuando enviar datos a x-trail)			
+					
+					+ GetSamplingTargets & GetSamplingStaticsSummaries: Permiten obtener información sobre los objetivos y estadisticas de rastreo.			
+					
+					+ El demonio de x-ray necesita una politica iam , que autorize las llamadas correcat a la API, o si no no funciona.					
+					
+			- De lectura.							
+					
+					+ GetServiceGraph: Recupera el Gráfico principal, en x-ray represeanción visual de todos los componentes.			
+					
+					+ BatchGetTraces.: Recupera una lista de trazas especicadas por ID. 			
+					
+					+ GetTraceSumaries: Recupera ID y anotaciones de las tranzas durante un periodo.(solo resumenes)			
+					
+					+ GetTraceGraph: recupera un grafico de servico para uno o mas ID de traza especificos.					
+					
+							- Las plataformas AWS Beanstalk incluyen el demonio X-ray.	
+							
+							- Se puede ejecutar el demonio estableciendo una opción en la consola EBS.	
+							
+							- Se puede tambien ejecutar desde un archivo .ebextensions/xray-daemon.config	
+							
+							- Asegurarse que el código de la aplicación está instrumentado con el sdk de X-ray.	
+							
+							- Nota: El demonio X-ray no está disponible para docker multicontainer.
+
+
+### Opciones de integración de ECS  con X-ray
+ 
+		- Es en un cluster ECS y en cada ecs hay un demonio x-ray 
+		
+		- En contenedor en cada instancia, cada instancia tiene el demonio x-ray adjunto.(sidecar) 
+		
+		- y Si es serveless como con fagate, se usara un contenedor de x-ray que actua como sidecar, tarea fargate > contenedor>dameommon 
+		
+		- Nota: un sidecar es un patrón de diseño en el que un componente adicional se despliega junto a la aplicación principal para proporcionar funcionalidades complementarias. 
+		
+		- para relacionar el daemon se usa un archivo de configuración donde			
+		
+				+ En port Mapping se define el puerto del contenedor y su protocolo udp.			
+				
+				+ Luego en las variables de entorno se crea la variable AWS_XRAY_DAEMON_ADDRES y se le asigna la configuración del contenedor.			
+				
+				+ finalemente se crea un link para linkear el daemon con la applicación
+				
+### AWS CloudTrail
+ 
+	- Servicios qu proporciona gobernzanza, normativa y auditoria d e aws,  
+	
+	- Servicio activado por defecto. 
+	
+	- Obtiene un hitorial de eventos/ llamadas a la API realizadas de tu cuenta de aws por :		
+			
+			+ Consola		
+			
+			+ SDK		
+			
+			+ CLI		
+			
+			+ Servicios de AWS 
+			
+	- Registra todas las llamadas a la API. 
+	
+	- Puedes poner logs de cloudtrail en cloudwath logs o s3. 
+	
+	- un rasto un (trail) se puede aplicar a todas las regiones (defecto) o solamente una región. 
+	
+	- Si se elimina un recurso de AWS, se debe investigar cloudtrail 
+	
+	- Ayuda a inspeccionar y auditar la actividad 
+	
+	- Eventos		
+			
+			+ Gestión : operación que se realizan en los recursos de la cuenta AWS(Configuraciones sobre los recursos, operciones administrativias sobre los recursos).					
+	
+	- Por defecto los trails esta configurados para logs de eventos de gestión.					
+	
+	- se pueden separar los eventos de lectura( estos no modifican recursos) de eventos de escritura(que puede modificar los recursos)				
+	
+			+ Datos :  Por defecto estos eventos no se registran(operaciones de gran volumen ),					
+	
+	- son actividades a nivel de:							
+	
+			+ actividades en s3, actividad de ejecuiones en aws lambda.							
+			
+			+ Acciones y actividades realizadas sobre los recursos de AWS.									
+			
+			+ CloudTrail Insights Events: Eventos que ayudan a detectar anomalia y posible problemas de seguridad										
+			
+			+ Responde a actividades inusuales.										
+			
+			+ Aprovisionamiento inexacto de recursos										
+			
+			+ superación de los limites de servicios 										
+			
+			+ rafagas de acciones AWS IAM.										
+			
+			+ laguna en las actividad de mantenimiento periodico.				
+			
+	- Los eventos se almacenan en cloudtrail durante 90 días.		
+	
+	- Para conservar los eventos más de este periodo se deben registra en S3. Y UTILIZAR ATHENA(uso sql en s3).						
+	
+### cloudwatch vs cloudtrail vs x-ray	
+
+###Amazon CloudWatch
++ Propósito:
+
+		- Monitorear y gestionar métricas, registros y eventos de tus recursos y aplicaciones en AWS.
+
++Conceptos Clave:
+
+		- Métricas: Datos numéricos sobre el rendimiento de los recursos.		- Alarmas: Notificaciones basadas en umbrales de métricas.		- Logs: Registros de eventos y actividades.		- Eventos: Notificaciones de cambios en el estado de los recursos.
+
++ Analogías:
+
+		- Tablero de Control: Como un tablero de control de un coche, proporciona una visión en tiempo real del rendimiento y estado de tus recursos.		- Sistema de Alarma: Similar a un sistema de alarma que te avisa cuando algo va mal.
+
++ Casos de Uso:
+
+		- Monitoreo del rendimiento de aplicaciones y recursos.		
+		
+		- Configuración de alarmas para detectar y responder a problemas.		
+		
+		- Análisis de registros para solucionar problemas operativos.
+
++ Integración con Otros Servicios:
+
+		- AWS Lambda: Ejecuta funciones en respuesta a alarmas y eventos.		
+		
+		- Amazon SNS: Envía notificaciones basadas en alarmas.		
+		
+		- AWS CloudTrail: Monitorea eventos registrados por CloudTrail.
+
++ Certificación Developer Associate:
+
+		- Configuración de métricas y alarmas.		
+		
+		- Integración con otros servicios.		
+		
+		- Análisis de registros y eventos.
+
+### AWS X-Ray+ Propósito:
+
+		-Analizar y depurar aplicaciones distribuidas, proporcionando visibilidad sobre el flujo de solicitudes.
+				
+				+ Conceptos Clave:
+
+					- Segmentos y Subsegmentos: Datos detallados sobre solicitudes y operaciones específicas.		
+					
+					- Traces: Colección de segmentos que comparten el mismo ID de trace.		
+					
+					- Service Graphs: Visualización de la interacción entre componentes.
++ Analogías:
+		- Inspector de Tráfico: Supervisa y dirige el flujo de solicitudes.		
+		
+		
+		- Cinta Transportadora: Lleva datos de rastreo desde la aplicación hasta el servicio X-Ray. + Casos de Uso:
+		
+		- Monitoreo de microservicios.		
+		
+		- Depuración de aplicaciones distribuidas.		
+		
+		- Optimización del rendimiento.
+		
+	+ Integración con Otros Servicios:
+		- Amazon CloudWatch: Monitoreo y alertas basadas en datos de rastreo.		
+		
+		- AWS Lambda: Rastrear invocaciones de funciones Lambda.		
+		
+		- Amazon ECS y EKS: Rastrear aplicaciones en contenedores.
+		
++ Certificación Developer Associate:
+
+		- Instrumentación de aplicaciones con el SDK de X-Ray.		
+		
+		- Configuración del demonio de X-Ray.		
+		
+		- Interpretación de datos de rastreo.		
+		
+		- Configuración de reglas de muestreo.
+		
+### AWS CloudTrail
++ Propósito:
+		-Realiza auditorías operativas y de riesgos, gobernanza y cumplimiento de la cuenta de AWS.
++ Conceptos Clave:
+		- Eventos de Gestión: Acciones en el plano de control.		
+		
+		- Eventos de Datos: Acciones en el plano de datos.		
+		
+		- Eventos de Actividad de Red: Acciones realizadas mediante endpoints de VPC.		
+		
+		- Eventos de Insights: Detectan actividades inusuales.		
+		
++ Analogías:
+		
+		- Cámara de Seguridad: Registra todas las acciones realizadas en la cuenta.		
+		
+		- Libro de Registro: Documenta cada acción realizada en la cuenta.
++ Casos de Uso:
+		
+		- Auditoría y cumplimiento.		
+		
+		- Seguridad y monitoreo.		
+		
+		- Solución de problemas operativos.
+		
++ Integración con Otros Servicios:
+		
+		- Amazon CloudWatch: Monitoreo y alertas basadas en eventos.		
+		
+		- Amazon EventBridge: Reglas que responden a eventos específicos.		
+		
+		- Amazon Athena: Consultas y análisis de registros de CloudTrail.		
+		
+		- AWS Config: Visibilidad completa de los cambios en la configuración de recursos.
+		
++ Certificación Developer Associate:
+
+		- Configuración de trails.		
+		
+		- Integración con otros servicios.		
+		
+		- Análisis de eventos.		
+		
+		- Seguridad y cumplimiento.- Resumen
+	
+		-CloudWatch es ideal para monitorear y gestionar métricas, registros y eventos de recursos y aplicaciones.	
+		
+		-X-Ray proporciona visibilidad y depuración de aplicaciones distribuidas.	
+		
+		-CloudTrail se centra en la auditoría, seguridad y cumplimiento de la cuenta de AWS.
+
+#### CloudTrail vs CloudWatch vs x-ray
+		
+		- cloudTrail					
+		
+				+ auditoria llamadas a la api realizada por usuario/servicios / consola AWS.					
+				
+				+ útil para detectar llamadas no autorizadas 		
+		
+		- cloudwatch					
+		
+				+ cloud watch metrics: monitorización a lo largo del tiempo.					
+				
+				+ clud watch logs: para almacenar logs de aplicaciones.					
+				
+				+ cloud watch alarms: para enviar notificaciones en caso de metricas inesperadas.		
+		
+		- x-trail						
+		
+				+ Analisis de trazas automaticado y visualización de mapas servicios centrales.					
+				
+				+ análisis de latencia, errores y fallos.					
+				
+				+ Seguimiento de peticiones en sistemas distribuidos.
