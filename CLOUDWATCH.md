@@ -413,7 +413,10 @@ Visión a alto nivel.
 				+ Luego en las variables de entorno se crea la variable AWS_XRAY_DAEMON_ADDRES y se le asigna la configuración del contenedor.			
 				
 				+ finalemente se crea un link para linkear el daemon con la applicación
-				
+
+- El archivo .ebextensions/xray-daemon.config se utiliza en AWS Elastic Beanstalk para habilitar y configurar el daemon de AWS X-Ray en las instancias de Amazon EC2 de tu entorno. Este archivo de configuración permite que el daemon de X-Ray se ejecute automáticamente, lo que facilita la retransmisión de datos de rastreo desde tu aplicación a AWS X-Ray
+
+
 ### AWS CloudTrail
  
 	- Servicios qu proporciona gobernzanza, normativa y auditoria d e aws,  
