@@ -1,4 +1,84 @@
 # Monitorización y auditoria AWS: CloudWatch, X-ray y CloudTrail.Visión a alto nivel.
+
+
+
+
+# Monitorización y auditoria AWS: CloudWatch, X-ray y CloudTrail.
+
+
+Visión a alto nivel.
+
+
+## CludWatch
+- Se encarga de monitorear recursos de aws, crea logs, alarmas y eventos.
+
+- Metricas, recopila y realiza un seguimiento de las metricas.
+
+### Metricas CloudWatch
+
+   + Proporciona metricas para todos los servicios de AWs.   
+         
+		  + La metricas es una variable a monitorizar(uso de cpu, red etc).   
+
+		  + Las metricas pertenecen a espacios de nombres, ejemplo AWS/EC2 habla sobre metricas de instancia, AWS/Lambda sobre metricas de lambda.   
+
+		  + "Dimension" es un atributo de metrica(id de instancia, entorno etc)   
+
+		  + La metricas tiene marcas de timpo    
+
+		  + EC" tiene metricas cada t min   
+
+		  + Con monitorización detalla (Costo) se obtiene datos cada minuto   
+
+		  + El uso de monitorización detallada debe hacerce si se quiere escala mas rapido un ASG   
+
+		  + La capa gratuita permite 10 métricas de monitorización detallada.   
+
+		  + El uso de memoria de EC2 no se envia por defecto, debe enviarse desde dentro de la instanica como métrica personalizada.   
+
+### Metricas personalizadas   		
+
+		  + Es la posibilidad de definir y enviar tus propia s metricas a clouwatch	
+		  
+		  + ejemplo, uso de ram, espacio en disco, número de usuarios, logs.	
+		  
+		  + Utiliza la llamada a la API PutMetricData.	
+		  
+		  + Posibilidad de utilizar dimensiones (Atributos) para segmentar las métricas.	
+		  
+		  + Acepta puntos de datos métricos dos semana en el pasado	+ y dos horas en el futuro(Debe configurarse correctamente la hora de la EC2)	
+		  
+		  + Se usa la cli para declarlas.	
+		  
+		  + Esto ayuda a automatizar respuestas.	
+		  
+		  + Consultar la doc de aws para ver los parametros de la metrica.
+
+## X-ray
+- Crea traces de eventos que pasan en cuanto al redimiento de una aplicación distribuida
+
+- Rastreo de microservicios, detecta latencia demoras y cuellos de botella.
+
+## AWS  CloudTrail
+
+- Registra y monitarza llamadas a la API de AWS, 
+
+- Se usa cloudTrail para asegurar que las acciones cumplen con una politica de la empresa.
+
+- Todo esto al nivel de cuenta de AWS.
+
+- Investiga incidentes de seguridad.
+
+
+
+
+
+
+
+
+
+
+
 ## CludWatch
 - Se encarga de monitorear recursos de aws, crea logs, alarmas y eventos.
 
