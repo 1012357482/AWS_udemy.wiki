@@ -49,18 +49,21 @@ Es un servicio sin servidor, serveless.
      * Si el resulta falla o da un error, la gestión de los errores se hace del lado del cliente(reintento o reproceso exponencial).
 * Cuando hablamos de invocaciónes síncronas o sincronicas, se puede referir al tipo servicios que se invocan.
      * Servicios invocados por el usuario:
-     *     * ALB
-     *     * Amazon API Gateway
-     *     * CludFront(Lambda@Edge)
-     *     * S3 Batch
-     *     *
-     *Servicio invocados por el cliente.
-     *     * AWS Cognito
-     *     * AWS Step Functions
+
+          * ALB
+          * Amazon API Gateway
+          * CludFront(Lambda@Edge)
+          * S3 Batch
+          
+     * Servicio invocados por el cliente.
+
+          * AWS Cognito
+          * AWS Step Functions
+
      * Otros servicios
-     *     * Amazon Lex
-     *     * Amazon Alexa
-     *     * Amazon Kinesis data fire hose
+          * Amazon Lex
+          * Amazon Alexa
+          * Amazon Kinesis data fire hose
 *
 *
 *
