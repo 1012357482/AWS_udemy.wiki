@@ -16,6 +16,9 @@ Es un servicio sin servidor, serveless.
 > Integrado con muchos lenguajes de progración 
 > Posee una falic monitorización desde cloud watch.
 > Por funciones se ofrecen hasta 10 GB de RAM.
+> lambda puede llegar a como maximo 15 minutos de ejecución
+> En la parte de monitoreo de la lambda, es donde se evidencia la conexión de lambda con sus logs (cloudWatch).
+> CloudWatch registra todos los eventos de la función lambda.
 > Es proporcional la ram aumenta la CPU y la red.
 
 **Soporte del lenguaje en AWS**
@@ -37,3 +40,28 @@ Es un servicio sin servidor, serveless.
      * o tambien 3.200.0000 segundios si la función es de 128 MB de ramo
      * Despues de este umbral, 1 dolár por 600.000 GB segundos.
  * Suele ser muy economico, por lo que este servicio es muy popular.
+
+
+## Lambda - Invocacione sicrona ó sincronicas
+
+*  Invocación síncrona: Se hace desde CLI, SDK, API Gateway y ALB.
+     * Cuando se habla de síncrono,  se habla de que los resultados se devuelben inmediatamente.
+     * Si el resulta falla o da un error, la gestión de los errores se hace del lado del cliente(reintento o reproceso exponencial).
+* Cuando hablamos de invocaciónes síncronas o sincronicas, se puede referir al tipo servicios que se invocan.
+     * Servicios invocados por el usuario:
+     *     * ALB
+     *     * Amazon API Gateway
+     *     * CludFront(Lambda@Edge)
+     *     * S3 Batch
+     *     *
+     *Servicio invocados por el cliente.
+     *     * AWS Cognito
+     *     * AWS Step Functions
+     * Otros servicios
+     *     * Amazon Lex
+     *     * Amazon Alexa
+     *     * Amazon Kinesis data fire hose
+*
+*
+*
+**
