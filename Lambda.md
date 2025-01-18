@@ -219,4 +219,12 @@ Los pasos serían:
 5. **Guardar la Regla**:
    - Revisa la configuración y haz clic en "Create" para guardar la regla.
 
+## Notificaciones de eventos de S3
+
+ * En un bucket S3, se pueden realizar varias acciones:
+
+                *
+                *
+                *
+
 *
