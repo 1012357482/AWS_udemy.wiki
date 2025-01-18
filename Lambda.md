@@ -118,18 +118,29 @@ Donde se debe tener en cuenta:
 
           * las cabezeras son los valores indexados en una url y se dejan en un objeto json.
 
-          *
-
-          *
+     * Estos valores de multicabezeras se evidencian en la secciòn Atributos del target-groupo o grupo de destino configurado para la funciòn lambda.
      
 
-          *
+## Lambda invocaciones asíncronas
+
+     * usualmente se usa para S3, SNS, cloudWatch Events
+
+     * Los eventos se coloca en una cola de evetntos sqs
+
+     * Lambda intenta reintentar en caso de error.
+
+          * 3 intentos en total
+
+          *  1 minuto de espera despues del primero, luego 2 minutos de espera.
+
+          * Asegurarse de que el procesamiento es idempotente(en caso de reintentos el resultado es le mismo), i.e ejecutra el mismo evento varias veces.
 
           *
-
+          *
+          *
           *
 
-          *
+     *
   
    
      *  
