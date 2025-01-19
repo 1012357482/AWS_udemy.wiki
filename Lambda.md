@@ -345,12 +345,48 @@ SQS FIFO
 
                 * La función Lambda se adapta al número de grupo de mensajes activos.
 
-                *
+## Objetos de evento y de contexto 
 
-                *
+El objeto de contexto es una estructura que proporciona información y métodos uties **Durante la ejecución de la función lambda**, 
+da a conocer propiedades importante como:
 
-                *
+* functionName: Nombre de la función Lambda
 
-                *
+* functionVersion: Versión de la función ($LATEST, v1, v2, etc.)
 
-                *
+* memoryLimitInMB: Memoria asignada a la función
+
+* awsRequestId: ID único de la invocación
+
+* logGroupName: Nombre del grupo de logs en CloudWatch
+
+* logStreamName: Nombre del stream de logs
+
+* identity: Información sobre la identidad de invocación (para funciones invocadas a través de Cognito)
+
+* clientContext: Información del cliente (para invocaciones desde aplicaciones móviles)
+
+    *
+    
+    *
+    
+    *
+    
+    *
+    
+    *
+    
+    *
+
+
+        *
+        
+        *
+        
+        *
+        
+        *
+        
+        *
+        
+        *
