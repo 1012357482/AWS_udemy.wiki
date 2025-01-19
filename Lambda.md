@@ -644,7 +644,120 @@ da a conocer propiedades importante como:
 - **Usa Lambda@Edge** cuando necesites realizar tareas complejas que requieran acceso a la red, sistema de archivos o cuerpo de la solicitud, como personalización avanzada de contenido o integración con otros servicios de AWS.
 - **Usa Funciones de CloudFront** para tareas rápidas y ligeras que no requieran acceso a recursos externos, como manipulación de encabezados o redirecciones simples.
 
+## AWS Lambda y su Relación con Amazon VPC
 
+### Definición
+
+**Amazon VPC (Virtual Private Cloud)**: Es un servicio que permite lanzar recursos de AWS en una red virtual que has definido. Esta red virtual se asemeja a una red tradicional que operarías en tu propio centro de datos, con los beneficios de usar la infraestructura escalable de AWS.
+
+**AWS Lambda**: Es un servicio de computación sin servidor que ejecuta tu código en respuesta a eventos y gestiona automáticamente los recursos de computación subyacentes.
+
+## Relación entre AWS Lambda y Amazon VPC
+
+Cuando configuras una función de Lambda para acceder a recursos en una VPC, Lambda crea interfaces de red elásticas (ENIs) en los subnets especificados dentro de la VPC. Estas ENIs permiten que la función Lambda se comunique con otros recursos en la VPC, como bases de datos RDS, instancias EC2, y servicios internos.
+
+* Por defecto lambada se lanza fuera de la propia VPC.
+
+* por lo que no se puede acceder a los recursos de la VPC.
+
+* Lambda -cloudwatch Logs funciona inclusi sin endpoint o gateway NAT.
+
+* Hay qu defini rel id de la vpc, las subredes y grupos de seguridad.
+
+* Lambda creara una ENI(Elasti network interface) es un endpoint de infarce en la subre para comunicarse con vpc
+
+* Una función lambada en la vpc no tiene por deffecto acceso a internet.
+
+* Por lo tanto se debe implemtnar en una subredpublic un instacia/gateway NAT
+
+* Tambien se puede usar endpoints de VPC para acceder de forma privada a los servicios de AWS sin NAT.
+
+Un **VPC Endpoint** permite establecer una conexión privada entre tu VPC y los servicios de AWS sin necesidad de un Internet Gateway, NAT device, VPN connection o AWS Direct Connect. Los endpoints de VPC son de dos tipos:
+
+1. **Gateway Endpoints**: Para servicios como Amazon S3 y DynamoDB.
+2. **Interface Endpoints**: Para la mayoría de los otros servicios de AWS, incluyendo Lambda, utilizando AWS PrivateLink.
+
+
+#### Pasos para Configurar Lambda con VPC
+
+1. **Crear una VPC**: Define una VPC con los subnets y tablas de rutas necesarias.
+2. **Asignar Subnets y Grupos de Seguridad**: Configura subnets privados y públicos, y define grupos de seguridad para controlar el tráfico de red.
+3. **Configurar la Función Lambda**:
+   - En la consola de Lambda, selecciona la función que deseas configurar.
+   - En la configuración de red, selecciona la VPC, los subnets y los grupos de seguridad.
+4. **Permisos IAM**: Asegúrate de que la función Lambda tenga los permisos necesarios para crear y gestionar ENIs.
+5.  Asegurarse de lambda  tener esta politica en su rol iam **AWSLambdaVPCAccessExecutionRole**. 
+
+#### Detalles Importantes
+
+- **Duración de la Función**: La función Lambda puede ejecutarse hasta 15 minutos.
+- **Acceso a Recursos**: Lambda puede acceder a recursos dentro de la VPC, pero esto puede aumentar la latencia de inicio.
+- **ENIs**: Lambda crea y gestiona ENIs en los subnets especificados, lo que permite la comunicación con otros recursos en la VPC.
+- **Permisos**: Necesitas permisos específicos en IAM para permitir que Lambda cree y gestione ENIs.
+
+#### Casos de Uso
+
+- **Acceso a Bases de Datos**: Conectar a bases de datos RDS que están en subnets privados.
+- **Servicios Internos**: Acceder a servicios internos que no están expuestos a Internet.
+- **Seguridad**: Aislar la función Lambda en una red privada para mejorar la seguridad.
+
+#### Analogía
+
+Piensa en una VPC como una oficina privada con varias habitaciones (subnets). AWS Lambda es como un empleado que necesita acceder a diferentes habitaciones para realizar su trabajo. Las ENIs son como tarjetas de acceso que permiten al empleado moverse entre las habitaciones y acceder a los recursos necesarios.
+
+### Cuadro Comparativo
+
+| Característica                  | Lambda en VPC                        | Lambda fuera de VPC                   |
+|---------------------------------|--------------------------------------|---------------------------------------|
+| **Latencia de Inicio**          | Mayor debido a la creación de ENIs   | Menor                                 |
+| **Acceso a Recursos**           | Recursos dentro de la VPC            | Recursos públicos de AWS              |
+| **Seguridad**                   | Mayor aislamiento y control          | Menor aislamiento                     |
+| **Configuración**               | Más compleja                         | Más sencilla                          |
+
+### Cómo una Lambda en una Subnet Privada Obtiene Acceso a Internet
+
+Cuando una función Lambda está en una subred privada, no tiene acceso directo a Internet. Para que una función Lambda en una subred privada pueda acceder a Internet, se necesita configurar un **NAT Gateway** o una **NAT Instance** en una subred pública. Aquí están los pasos detallados:
+
+1. **Crear una Subnet Pública y una Subnet Privada**:
+   - La subnet pública tendrá una ruta a un **Internet Gateway**.
+   - La subnet privada será donde se ejecutará la función Lambda.
+
+2. **Crear un Internet Gateway**:
+   - Adjunta el Internet Gateway a tu VPC.
+
+3. **Crear un NAT Gateway**:
+   - Coloca el NAT Gateway en la subnet pública.
+   - Asegúrate de que el NAT Gateway tenga una ruta al Internet Gateway.
+
+4. **Configurar las Tablas de Rutas**:
+   - **Tabla de Rutas de la Subnet Pública**: Añade una ruta para 0.0.0.0/0 que apunte al Internet Gateway.
+   - **Tabla de Rutas de la Subnet Privada**: Añade una ruta para 0.0.0.0/0 que apunte al NAT Gateway.
+
+#### Ejemplo de Configuración de Rutas
+
+- **Tabla de Rutas de la Subnet Pública**:
+  - Destino: 0.0.0.0/0
+  - Target: Internet Gateway (igw-xxxxxxxx)
+
+- **Tabla de Rutas de la Subnet Privada**:
+  - Destino: 0.0.0.0/0
+  - Target: NAT Gateway (nat-xxxxxxxx)
+
+#### Consideraciones
+
+- **NAT Gateway vs. NAT Instance**: Un NAT Gateway es un servicio gestionado por AWS y generalmente es preferido por su alta disponibilidad y escalabilidad. Una NAT Instance es una instancia EC2 configurada para actuar como un NAT, pero requiere más gestión manual.
+- **Costos**: El uso de un NAT Gateway implica costos adicionales, así que asegúrate de considerar esto en tu arquitectura.
+
+#### Analogía
+
+Imagina que la subnet privada es una oficina sin acceso directo a Internet. El NAT Gateway actúa como un intermediario que permite que los empleados (funciones Lambda) en la oficina puedan acceder a Internet a través de una puerta controlada (subnet pública con Internet Gateway).
+
+### Consideraciones para la Certificación
+
+- **Permisos IAM**: Asegúrate de entender los permisos necesarios para que Lambda acceda a VPC.
+- **Latencia de Inicio**: Conoce cómo la latencia puede verse afectada cuando Lambda se ejecuta en una VPC.
+- **ENIs**: Comprende el rol de las ENIs y cómo se gestionan.
+- **NAT Gateway**: Entiende cómo configurar y utilizar un NAT Gateway para proporcionar acceso a Internet a subnets privadas.
 
 *
 
