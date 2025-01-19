@@ -586,6 +586,66 @@ da a conocer propiedades importante como:
     
 	    * Contiene la cabecera de rastreo.
 
+## AWS Lambda@Edge y Funciones de CloudFront
+
+### Definiciones
+
+**AWS Lambda@Edge**: Es una extensión de AWS Lambda que permite ejecutar funciones Lambda en ubicaciones de borde de Amazon CloudFront. Esto permite personalizar el contenido que se entrega a los usuarios finales con baja latencia.
+
+**Funciones de CloudFront**: Son funciones ligeras que se ejecutan en ubicaciones de borde de CloudFront para realizar tareas sencillas y rápidas, como manipulación de encabezados, redirecciones de URL y autorización de solicitudes.
+
+### Casos de Uso
+
+**AWS Lambda@Edge**:
+- **Personalización de contenido**: Modificar el contenido basado en la ubicación del usuario o el dispositivo.
+- **Autenticación y autorización**: Validar tokens de autenticación en las solicitudes.
+- **Manipulación de solicitudes/respuestas**: Modificar las solicitudes HTTP antes de que lleguen al origen o las respuestas antes de que lleguen al usuario.
+
+**Funciones de CloudFront**:
+- **Normalización de claves de caché**: Transformar atributos de solicitudes HTTP para mejorar la tasa de aciertos de caché.
+- **Manipulación de encabezados**: Insertar, modificar o eliminar encabezados HTTP.
+- **Redirecciones de URL**: Redirigir a los usuarios a otras páginas basadas en la información de la solicitud.
+- **Autorización de solicitudes**: Validar tokens de autorización en las solicitudes.
+
+### Analogías
+
+- **Lambda@Edge** es como un chef personal que puede preparar comidas complejas y personalizadas en cualquier lugar del mundo, utilizando ingredientes locales y técnicas avanzadas.
+- **Funciones de CloudFront** son como un vendedor de comida rápida que puede preparar comidas sencillas y rápidas en cualquier lugar, asegurando que los clientes obtengan su comida rápidamente.
+
+### Detalles Importantes para la Certificación
+
+1. **Duración de la Función**:
+   - **Lambda@Edge**: Puede ejecutarse hasta 30 segundos para solicitudes de origen.
+   - **Funciones de CloudFront**: Submilisegundos, ideal para tareas rápidas.
+
+2. **Acceso a Recursos**:
+   - **Lambda@Edge**: Acceso a la red, sistema de archivos y cuerpo de la solicitud.
+   - **Funciones de CloudFront**: No tiene acceso a la red ni al sistema de archivos.
+
+3. **Lenguajes de Programación**:
+   - **Lambda@Edge**: Node.js y Python.
+   - **Funciones de CloudFront**: JavaScript (ECMAScript 5.1).
+
+### Cuadro Comparativo
+
+| Característica                  | Lambda@Edge                          | Funciones de CloudFront               |
+|---------------------------------|--------------------------------------|---------------------------------------|
+| **Duración de la Función**      | Hasta 30 segundos                    | Submilisegundos                       |
+| **Lenguajes de Programación**   | Node.js, Python                      | JavaScript                            |
+| **Acceso a la Red**             | Sí                                   | No                                    |
+| **Acceso al Sistema de Archivos**| Sí                                   | No                                    |
+| **Acceso al Cuerpo de la Solicitud** | Sí                               | No                                    |
+| **Escalabilidad**               | Hasta 10,000 solicitudes por segundo | 10,000,000 solicitudes por segundo    |
+| **Tamaño Máximo de la Función** | 50 MB                                | 10 KB                                 |
+| **Casos de Uso**                | Personalización, autenticación       | Manipulación de encabezados, redirecciones |
+
+### Cuándo Usarlas
+
+- **Usa Lambda@Edge** cuando necesites realizar tareas complejas que requieran acceso a la red, sistema de archivos o cuerpo de la solicitud, como personalización avanzada de contenido o integración con otros servicios de AWS.
+- **Usa Funciones de CloudFront** para tareas rápidas y ligeras que no requieran acceso a recursos externos, como manipulación de encabezados o redirecciones simples.
+
+
+
 *
 
 *
