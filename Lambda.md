@@ -380,6 +380,39 @@ SQS FIFO
 
 ## Objetos de evento y de contexto 
 
+Cuando se ejecuta una función Lambda, a esa función lambda se le pasa un evento y contexto, a eso se le conoce como Objetos de evento y contexto.
+
+* El event es el primer parámetro y contiene los datos de entrada que recibe la función. Su estructura varía según el servicio que invoca a Lambda.
+
+    * La estructura varía según el servicio que invoca Lambda
+
+    * Puede contener datos binarios (codificados en base64)
+
+    * Tiene un tamaño máximo de 6MB
+
+    * Debe ser un objeto JSON válido
+
+* El context es el segundo parámetro y proporciona información sobre el entorno de ejecución de la función.
+
+	* No cambia durante la ejecución de la función
+    
+	* Es útil para logging y debugging
+    
+	* Proporciona información sobre la identidad y recursos
+    
+	* Es inmutable
+
+* Mejores Prácticas:
+
+
+    * Siempre validar el evento de entrada
+
+    * Usar el awsRequestId para rastreo
+
+    * Verificar el tiempo restante en operaciones largas
+
+    * Implementar manejo de errores adecuado
+
 El objeto de contexto es una estructura que proporciona información y métodos uties **Durante la ejecución de la función lambda**, 
 da a conocer propiedades importante como:
 
