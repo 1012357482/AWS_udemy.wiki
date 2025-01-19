@@ -526,29 +526,65 @@ da a conocer propiedades importante como:
 
 * Uso: Las variables de entorno se utilizan para pasar configuraciones y parámetros a las funciones Lambda, lo que permite cambiar el comportamiento de la función sin redeployar el código.
 
-*
+## Logs y Monitorización de Lambda
 
-*
+* Logs de cloudWatch
 
-*
+    * Los logs de ejecución de Lambda se almacena en AWS, CloudWatch Logs.
 
-*
+    * **Importante**: Asegurarse que la función lambda, tiene un rol de ejecución con una política IAM que autoriza las escritura en clodWatch logs.
 
-*
+* Métircas cloudWatch
 
-*
+    * Las métricas de AWS Lambda se muestra en AWS Cloud Watch Metrics.
 
-*
+    * Proporcionan información de la función lambda sobre invocaciones, duraciones, ejecuciones concurrentes
 
-*
+    * Tambien hace un recuento sobre errores y tasas éxito.
 
-*
+    *  fallos de entrega asíncrona
 
-*
+* Rastreo Lambda con x-ray: 
 
-*
 
-*
+
+    * x-ray registra información sobre cada solicitud que la función procesa.
+
+        * inicialización: como se inicia la función.
+
+        * invocación: que hace la función durante su ejecución.
+
+        * Sobrecarga: Tiempo adicional que Lambada necesita para gestión la función
+
+* X-ray hace operación de rastreo sobre lambda.
+
+* En la configuración de lambda se activa el rastreo activo, lo cual ejecuta el demonio x-ray por el usuario
+
+* Si se usa   x-ray en el código, se debe usar el sdk 
+
+* Asegurar que la función lambda tenga un rol IAM correcto, "AWSRayDaemoWritteAcces."
+
+* Variables de entorno para comunicarse con X-ray
+
+	* AWS_XRAY_DAEMON_ADDRESS:
+    
+	    * Define la dirección y el puerto del daemon de X-Ray. Por defecto, Lambda configura esto automáticamente, pero puedes sobrescribirlo si es necesario.
+    
+	* AWS_XRAY_CONTEXT_MISSING:
+    
+	    * Controla cómo maneja X-Ray los errores cuando falta el contexto de rastreo. Los valores posibles son LOG_ERROR, RUNTIME_ERROR, y IGNORE_ERROR. Por defecto, está configurado en RUNTIME_ERROR.
+    
+	* AWS_XRAY_TRACING_NAME:
+    
+	    * Establece el nombre del rastreo para las solicitudes entrantes. Esto es útil para identificar y agrupar rastreos específicos.
+    
+	* AWS_XRAY_SDK_ENABLED:
+    
+	    * Habilita o deshabilita el SDK de X-Ray. Los valores posibles son true o false. Por defecto, está habilitado
+
+        * _X_AMZN_TRACE_ID:
+    
+	    * Contiene la cabecera de rastreo.
 
 *
 
