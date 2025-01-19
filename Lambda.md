@@ -223,8 +223,134 @@ Los pasos serían:
 
  * En un bucket S3, se pueden realizar varias acciones:
 
-                *
-                *
+                * S3:objectCrate, objectremoved, objectrestore, replicacion
+
+                * se pueden filtrar estos objetos por el nombre.
+
+                * Generar miniaturas de images subidas a s3.
+
+                * las notificaciones de eventos S3 suelen entregar eventos en segundo, pero a veces suelen tardar mas de un minuto.
+
+                * si se realiza dos escrituras en un mismo objeto(archivo imagen, documento , audio) no versionado al mismo tiempo, puede que solo se envié una notificación de evento.
+
+                * para solucionar lo anterior hay que activar el versionado en el bucket.
+
+                * Pueden haber patrones de eventos en S3. ejemplo la sincronización de metadatos(actualizar metadatos de un objeto cada vez que se modifica, por ejemplo).
+
+                * La función lambda haria la sincronización de metadas, actualizariad data de metadatos en tablas de rds o dynamoDB.
+
+## Lambda - mapeo de fuente de eventos
+
+Lambda tiene procesamiento sincrono, asincrono, pero también tiene **Mapeo de fuentes de eventos** que es otra forma de procesamiento de eventos.
+Esto aplica a servicios de fuentes de eventos como:
+
+* Kinesis Data Streams
+
+* SQS Y SQS FIFO
+
+* DynamoDB Streams
+
+En el mapeo de fuentes de eventos, lambada solicita registros a las fuentes de eventos.
+
+Por lo que landa hace un sondeo en los servicios para obtener estos registros.
+
+Se crea algo llamado Event Soruce Mapping en lambda el cual hace un pull o solicitud a kinesisi y kinesis retorna un batch de kinesis.
+
+Este batch se usa para invocar la función lambda y ejecutar la operacion, hay dos procesamientos de fuentes de eventos los streamas y las colas:
+
+* Streams y Lambda
+
+                * Para Kinesis y Dynamo DBStrims
+
+                * El mapeo crea un iterador para cada fragmento(shard), procesa en orden los elementos.
+
+                * El mapeo siempre comienza con los nuevos elementos en el shard, o desde una marca de tiempo si se creo.
+
+                * Los elementos procesados no se elimina del stream ya que puede ser necesario para algunos consumidores
+
+                * Si hay poco trafico ,  se crea una ventana de lotes para acumular registros antes de procesarlos.
+
+                * Se pueden procesar varios lotes en paralelo.
+ 
+                                         *  Hasta 10 lotes por fragmento.
+                                
+                                         *  El procesamiento en orden sigue estando garantizado para cada clave de partición 
+
+                * **Tratamiento de errores**
+
+                                         * Por defecto si la función regresa un error, todo el lote se vuelve a procesar hasta la función tenga éxito o los elementos caduquen.
+
+                                         * Para garantizar el orden en el procesamiento,  el procesamiento del fragmento afectado se pausa hasta que resuelva el error.
+
+                                         * Se puede configurar el mapeo de la fuente de eventos para que:
+                        
+                                                         * descartar eventos antiguos.
+
+                                                         * Restringir el número de reintentos.
+
+                                                         * Dividir el lotes en caso de error.
+
+                                         *  Los eventos descartados se pueden configurar para ir a un destino especifico.
+
+
+                                         *
+
+                                         *
+
+
+* Lambda y Event Source Mapping SQS y SQS FIFO.
+
+                * Lambda hace un poll a SQS, este returna un batch en la lambda que tiene el mapeo de fuentes de evetos.
+
+                * El mapeo en lambda puede hacer un sondeo largo También especifica el tamño del batch(1-10)
+
+                * Se recomienda establecer el tiempo de espera de visibilidad de la cola en 6 vece el tipo de espera de la función lambda.
+
+                * Para usar DLQ, esta debe configurarse en SQS no en lambda, 
+
+                * Lo anterior, porque DLQ para lambda es solo para invocaciones asíncronas.
+
+                * O utilizar un destino lambda para los mensajes fallidos
+
+                * Lambda también soporta el procesamiento en orden para colas FIFO, escalando hasta el número de grupos de mensajes activos.
+
+                * En colas estandar los elementos no se procesan necesariamente en orden.
+
+                * Lambada escala rapidamente para procesar una cola estandar.
+
+                * otro escenario es que cuando se procesa un batch y falla , lo elementos se regresan a la cola y se pueden procesar en un batch diferente.
+
+                * ocasionalmente en el mapeo de la fuente de eventos  se podria recibir el mismo elemento de la cola dos veces, aunque no se haya producido ningún error de función.
+
+                * Lambda elimina los elementos de la cola después de que se hayan procesado correctamente.
+
+                * Puede configura la cola de origen para que envió los items a una cola de mensajes fallidos si no se pueden procesar.
+
+* **Escalado del lambda Event Mapper**
+
+Para Kinesis Data Stream y DinamoDBStreams.
+                
+                * Un invocación lambada por framgento de stream  
+
+                * Si se utiliza paralelización hasta 10 lotes procesado por shard simultáneamente. 
+
+Para SQS Standard
+
+                * Lambda añade 60 instancias más por minuto para escalar 
+
+                * hasta 1000 lotes de mensje procesado simultaneamente.
+
+SQS FIFO 
+                * Los mensajes con el mismo GroupID se procesarán en orden.
+
+                * La función Lambda se adapta al número de grupo de mensajes activos.
+
                 *
 
-*
+                *
+
+                *
+
+                *
+
+                *
