@@ -384,6 +384,12 @@ Cuando se ejecuta una función Lambda, a esa función lambda se le pasa un event
 
 * El event es el primer parámetro y contiene los datos de entrada que recibe la función. Su estructura varía según el servicio que invoca a Lambda.
 
+    * Documento Json
+
+    * Contiene información del servicio invocador.
+
+    * El tiempo de ejecución lambda convierte el evento en un objeto.
+
     * La estructura varía según el servicio que invoca Lambda
 
     * Puede contener datos binarios (codificados en base64)
@@ -392,15 +398,17 @@ Cuando se ejecuta una función Lambda, a esa función lambda se le pasa un event
 
     * Debe ser un objeto JSON válido
 
-* El context es el segundo parámetro y proporciona información sobre el entorno de ejecución de la función.
+* El context es el segundo parámetro y proporciona información sobre el entorno de ejecución de la función, invocación y función.
 
-	* No cambia durante la ejecución de la función
+    * Se pasan a lambda en tiempo de ejecución
     
-	* Es útil para logging y debugging
+    * No cambia durante la ejecución de la función
     
-	* Proporciona información sobre la identidad y recursos
+    * Es útil para logging y debugging
     
-	* Es inmutable
+    * Proporciona información sobre la identidad y recursos
+    
+    * Es inmutable
 
 * Mejores Prácticas:
 
@@ -432,12 +440,152 @@ da a conocer propiedades importante como:
 
 * clientContext: Información del cliente (para invocaciones desde aplicaciones móviles)
 
-    *
+
+## Destinos Lambda
+
+* Se pueden enviar casos de éxito o casos de error a algún destinos(asincronas).
+
+    * SQS
+    
+    * SNS
+    
+    * LAMBDA
+    
+    * EVENT BRIDB
+    
+    * AWS,recomienda usar destinos en vez de u una cola DLQ (Pero ambos pueden establecerse al mismo tiempo)
+    
+        * DLQ, Solo almacena mensajes fallidos.
+    
+ * En el caso de haber fallas en el Mapping de fuente de eventos, los destinos pueden ser: 
+
+    * SQS, SNS
+
+    *  Donde se pueden enviar eventos a un DLQ directamente desde SQS
+
+* En invocaciones asíncronas se puede definir destinos para eventos exitosos y fallidos.
+
+
+## AWS Serveless Lambda.
+
+* Roles de Ejecución (IAM Role): El rol de ejecución es el permiso principal que necesita Lambda para ejecutarse y acceder a otros servicios AWS.
+    * Se adjunta A LA FUNCIÓN LAMBDA
+    
+    * Es como el "permiso de trabajo" que tiene la función Lambda para poder hacer su trabajo
+    
+    * Define lo que la función Lambda PUEDE HACER con otros servicios AWS
+
+    *  cundo se usa lambda con un mapa de fuente de eventos,  lambda utiliza el rol de ejecución  para leer datos de evntos .
+
+    * **Buena práctica es crear un rol de ejecución de Lambda por función.**, para cada función utilizar un rol difernte.
+
+* Políticas de Recursos (Resource Policy): Las políticas de recursos controlan qué servicios o cuentas pueden invocar la función Lambda.
+
+    * Se adjunta a la función lambda
+    
+    * Pero define quién PUEDE INVOCAR la función Lambda
+    
+    * Es como una "lista de invitados" que controla quién puede llamar a tu función
+
+    * da permisos a otras cuenta o servicios de aws para utlizar los recursos lambda.
+
+    * El princial IAM(), puede acceder a lambada si 👍 
+        
+        * Sí la política IAM adjnta al principa lo autoriza.
+
+        * O si la politca basada en recursos lo autoriza
+     * Ejemplo, como cuando un S3 llama a la lambda, la politica basada en recursos le da acceso.
+
+* Rol de Ejecución:
+
+    * Define qué puede hacer la función
+
+    * VA DE LAMBDA HACIA OTROS SERVICIOS
+
+    * Es OBLIGATORIO
+
+* Política de Recursos:
+
+    * Define quién puede invocar la función
+    
+    * VA DE OTROS SERVICIOS HACIA LAMBDA
+    
+    * Es OPCIONAL
+
+## Variables de entorno Lambda.
+
+* Es u par de clave= valor en forma de string.
+ 
+* Ajusta el comportamiento de la función sin actualizar el código 
+
+* La variables de entorno está disponible para el código.
+
+* Configuración: Puedes configurar variables de entorno a través de la consola de Lambda, AWS CLI, AWS SAM o SDKs de AWS.
+
+* Seguridad: Para información sensible como credenciales, se recomienda usar AWS Secrets Manager en lugar de variables de entorno.
+
+* Uso: Las variables de entorno se utilizan para pasar configuraciones y parámetros a las funciones Lambda, lo que permite cambiar el comportamiento de la función sin redeployar el código.
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+    
+*
     
     *
     
     *
+
+    *
     
+    *
+
     *
     
     *
@@ -456,3 +604,4 @@ da a conocer propiedades importante como:
         *
         
         *
+* Lambda reintenta un procesamiento fallido, si es sincrona el cliente decide, si es asincrona se reintenta dos veces primero 1 min y luego 2, y si es mapeo de fuente de eventos.(kinesis, dynamoDB Stream) se intenta hasta que se procese bn o los datos caduquen. 
