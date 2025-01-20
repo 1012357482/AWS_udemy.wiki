@@ -759,23 +759,54 @@ Imagina que la subnet privada es una oficina sin acceso directo a Internet. El N
 - **ENIs**: Comprende el rol de las ENIs y cómo se gestionan.
 - **NAT Gateway**: Entiende cómo configurar y utilizar un NAT Gateway para proporcionar acceso a Internet a subnets privadas.
 
-*
+## Rendimiento de la función Lambda.
 
-*
+Para hablar del performance de una función lambda hay que hablar de la RAM.
 
-*
+* **RAM**
 
-*
+    * RAM: Varia de 128 MB a 10 GB en incrementos de 1 MB.
 
-*
+    * Cuanta más RAM añadas más créditos de vCPU obtendrás.
 
-*
+    * Una vCPU(unidad de procesamiento virtual) es una medida de la capacidad de procesamiento asignada a una función. Representa una fracción de un núcleo de CPU Físico en los servidores.
 
-*
+    * Lo anterior significa que cada vez que se añada 1792 MB de RAM a una función Lambda equivale a un vCPU completa.
 
-*
+    * Por lo tanto las vCPU se aumenta, aumentando la RAM.
 
-*
+    * Después de 1792 MB, obtiene más de una CPU y necesitas utilizar multihilo en el código para beneficarte de eso(máx 6 vCPU). 
+
+    * Por lo tanto si la cpu, está ligada al desarrollo(pesado), se debe aumentar la RAM.
+    
+    * el timeOut de Lambda por defecto es de 3 seg, el máximo es de hasta 900 segundos(15 minutos)
+
+    * Por lo tanto si el trabajo es superior a 15 minutos utilizar otras opciones ec2, fargate, ecs
+ 
+* **Contexto de ejecuión de lambda** 
+Supongamos que se necesita que lambda use o se conecta a un bd. Como se hace?  
+
+    * El contexto de ejecución es un entorno temporal de tiempo de ejecución que inicializa cualquier dependencia externa del código.
+
+    * Ideal para conexiones a bd, clientes http,  clietes sdk.
+    
+    * El contexto de ejecución se mantiene durante algún tiempo en previsión de otra invocación a la función lambda.
+    
+    * Con lo anterior se busca reutilizar el contexto, tiempo de ejecución y ahorrar tiempo en la inicialización de objetos de conexión.
+
+    * El contexto de ejecución incluye el directorio \tmp, este directorio es efímero y existe temporalmente en el entorno de ejecución de la función.
+
+* **Funciones lambda en el espacio /tmp**
+
+    * Si tu función Lambda necesita descargar un archivo grande para trabajar.
+
+    * o necesita espacio en disco para realizar operaciones se puede usar el directorio /tmp
+
+    * su tamaño máximo es de 10 GB
+
+    * El contenido del directorio permanece hsta cuando se congela el contexto de ejecución, es útil para comprobar el trabajo.
+
+    * Para la persistencia permante del objeto osea no temporal, utilizar S3.
 
 *
 
