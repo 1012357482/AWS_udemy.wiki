@@ -808,17 +808,138 @@ Supongamos que se necesita que lambda use o se conecta a un bd. Como se hace?
 
     * Para la persistencia permante del objeto osea no temporal, utilizar S3.
 
-*
+* **Capas en Lambda**
 
-*
+Layer Usualmente tienen dos casos de uso:
 
+    * Tiempos de ejecución personalizados (Según el lenguaje de programación permite personalizar el entorno de ejecución.) 
+
+    * Externalizar las dependencias para reutilizarlas.
+
+* **Montaje de sistemas de archivos**
+
+Permite a las funciones Lambda acceder a un sistema de archivos compartido utilizando Amazon Elastic File System (EFS). 
+
+[Esto es útil para almacenar y compartir datos entre diferentes invocaciones de funciones Lambda y otros servicios de AWS]
+
+* Lo anterior funciona si se ejecuta en una VPC
+
+* Se recomiendo configurar Lambda para monstar sistemas de archivo EFS en el directorio local durante la inicialización 
+
+* Debe usar los puntos de acceso EFS, el directorio local de una función Lambda es el espacio de almacenamiento temporal para la función.
+    
+* Entre sus limitaciones estan los limites de conexión, una instancia de función es una de conexión y los limites de refagas de conexión.
+
+* Las funciones lambda se pueden integrar con sistemas de archivo.
+
+
+| | Almacenamiento efímero /tmp | Capas de Lambda | Amazon S3 | Amazon EFS |
+|---------------------|-----------------------------|-------------------------------------|-----------------------------------------------|-----------------------------------------------|
+| **Tamaño máximo** | 10,240 MB | 5 capas por función hasta 250 MB total | Elástico | Elástico |
+| **Persistencia** | Efímero | Duradero | Duradero | Duradero |
+| **Contenido** | Dinámico | Estático | Dinámico | Dinámico |
+| **Tipo de almacenamiento** | File System | Archive | Objeto | File System |
+| **Operaciones soportadas** | Cualquier operación del File System | Inmutable | Atómica con versionado | Cualquier operación del File System |
+| **Precios** | Incluido en Lambda | Incluido en Lambda | Almacenamiento + Peticiones + Transferencia de datos | Almacenamiento + Transferencia de datos + Rendimiento |
+| **Uso compartido/Permisos** | Sólo para función Lambda | IAM | IAM | IAM + NFS |
+| **Velocidad relativa de acceso a los datos desde Lambda** | Más rápido | Más rápido | Rápido | Muy rápido |
+| **Compartido en todas las invocaciones** | No | Sí | Sí | Sí |
+
+
+
+
+    
 *
 
 *
     
 *
+
+*
     
-    *
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*    
+ 
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+*
+
+*
+    
+* 
+
+  *
     
     *
 
