@@ -845,43 +845,191 @@ Permite a las funciones Lambda acceder a un sistema de archivos compartido utili
 | **Velocidad relativa de acceso a los datos desde Lambda** | Más rápido | Más rápido | Rápido | Muy rápido |
 | **Compartido en todas las invocaciones** | No | Sí | Sí | Sí |
 
+* **Concurrencia y estrangulamiento de Lambda**
 
+Limite de concurrencia de hasta 1000 ejecuciones concurrentes.
 
-
+Se puede establer una concurrencia reservada a nivel función que es un límite para que cada vez que se supere es limite se provoque un 
+"Estrangulamiento"
     
-*
+El estrangulamiento  funciona de la siguiente manera:
 
-*
-    
-*
+    * Si la invocación es síncrona => regresa un ThrottleError - 429 
 
-*
+    * Si la invocación es asíncorna => reintenta automáticamente y luego pasa a DLQ.
     
-*
+* Si se necesita un límite mayor se debe abrir un ticket de soporte de AWS.
 
-*
+* Puede haber problemas, si no se reserva o limita la concurrencia, puede ocurrir lo siguiente.
     
-*
+    * En una arquitectura con varios punto de entrada una de las aplicaciones podria consumir todas los 1000 llamdos lambda y dejar sin recursos al resto de aplicaciónes que invoquen la función lambda.
 
-*
-    
-*
+* Concurrencia e invocaciones asíncronas:
 
-*
+    * Si la función no tiene suficiente concurrencia disponible para procesar todos los eventos , se estrangulan las peticiones.
     
-*
+    * Otro escenario es que para los errores 429 síncronos y errores se sistema (500), lambda regresa el evento a la cola e intenta volver a ejecutar la función durante un máximo de 6 horas. 
 
-*
-    
-*
+    * El retroceso exponencial de reintento es de 1 minuto hasta un máximo de 5 minutos.
 
-*
+* **Arranques en frío y concurrencia**
+
+
+**Arranque en frío.**
+
+* es cuando una nueva instancia se carga después de mucha inactividad, y se ejecuta fuera del init.
+
+* si el init es grande es proceso puede llevar mayor tiempo.
+
+* tiene Mayor latencia la primera peticiones. 
+
+
+**Concurrencia aprovisionada**
+
+* La capacidad de respuesta se asigna antes de invocar la función.
+
+* De esta forma nunca se produce el arranque en frío.
+
+* hay baja lantencia.
+
+* Esta se ajusta según los patrones de tráfico de autoescalado.
+
+Concurrencia reservada: Capacidad máxima de instancias simultáneas asignadas exclusivamente a una función Lambda.
+
+Concurrencia aprovisionada: Entornos de ejecución preinicializados para una función Lambda, listos para manejar solicitudes de inmediato]
+
+
+
+
+Concurrencia reservada:
+
+* Funciones críticas: Garantiza que funciones importantes siempre tengan suficiente capacidad para manejar solicitudes.
+
+* Control de costos: Evita que funciones menos importantes consuman recursos críticos
+
+Concurrencia aprovisionada:
+
+* APIs de baja latencia: Ideal para aplicaciones que requieren respuestas rápidas y consistentes.
+
+* Aplicaciones de alto tráfico: Sitios de comercio electrónico y otros con alto volumen de solicitudes.
+
+**Dependencias de la función lambda**
+
+Si la función Lambda depende de biblitoecas externa : AWS X-ray , bases de datos, etc
+
+
+Es necesrio instalar los paquetes junto al código y comprimirlos.
+
+    * Para Node usa npm y el directorio node_modules
+
+    * Para Python, utiliza las opciones pip --target.
+
+    * Para Java incluye los archivos .jar correspondientes.
+ Subir el zip directamente a Lambda si pesa menos de 50 mb si no primero a s3.
+
+* Las bibliotecas nativas funcionan: deben compilarse en Amazon Linux.
+
+* AWS SDK viene por defecto con cada función Lambda.   
+
+* Cuando creas una función Lambda que depende de bibliotecas nativas (es decir, bibliotecas que no están escritas en Python, Node.js, etc., sino en lenguajes como C o C++).
+
+
+## Lambda y CloudFormation
+
+En aws lambda una función in-line, se dice al código de una función incrustada en una plantilla de cloudformation.
+
+En lugar de estar en un archivo separado o bucket s3-
+
+* Utiliza Code.ZipFile: Propiedad de AWS CloudFormation que permite especificar el código de una función Lambda directamente en la plantilla.
+
+
+## Lambda y CloudFormation en S3
+
+* Almacena el archivo .zip de tu función Lambda en un bucket de S3, 
+
+*  Utiliza la propiedad Code para referenciar el bucket y la clave del archivo en S3 en la plantilla bucket.
+
+    * usa S3Bucket
+
+    * S3Key: ruta compelta al zip.
+
+    * S3ObjectVersion: Si se trata de un bucket versionado .
+
+    * Si se actualiz el código en S3, pero no se actualiza S3Bucket, S3Key o S3ObjectVersion, CloudFormation no actualizará la función.
+
+* Utiliza CloudFormation para desplegar la plantilla que define tu función Lambda y otros recursos necesarios12
+
+## Lambda y CloudFormation en S3 - Multicuentas.
     
-*    
+* Utiliza S3 para almacenar el código de tus funciones Lambda y referencia estos archivos en tus plantillas de CloudFormation en diferentes cuentas.
+
+* Define y despliega funciones Lambda junto con otros recursos de AWS utilizando CloudFormation y S3 para gestionar el código de las funciones en un entorno de múltiples
+
+  *  si de la cuenta 2 con cloudFormation necesito acceder a un  Bucket s3 con código de la función lambda en una cuenta 1, en la cuenta 2 necesito un rol de ejecución y en la cuenta 1 se necesita una politica de bucket en donde se especifique los **AccountsId** habilitados.
+
+## Imágenes de contenedores en lambda
+AWS Lambda permite ejecutar funciones utilizando imágenes de contenedores. 
+
+Esto proporciona flexibilidad adicional para empaquetar dependencias y configuraciones específicas que no están disponibles en los entornos de ejecución estándar de Lambda.
+
+
+* El tamaño es de hasta 10 GB desde ECR.
+
+* Empaqueta dependencias complejas, dependencias grandes en un contenedor.
  
-*
+* AWS implementa imágenes base por defecto disponibles para Python, Node.js, NET, Go, Ruby.
     
-*
+* Uno puede crear su propia imagen siempre y cuando implemente la API Lambda Runtime.
+
+* Lambda runtime: En AWS Lambda, un runtime proporciona un entorno específico para un lenguaje de programación que permite la ejecución de funciones Lambda. 
+    
+* Se debe testear los contenedores localmente utilizando el Emulador de interfaz de Tiempo de ejecución Lambda.
+
+* Proporciona un flujo de trabajo unificado: Proceso estructurado que abarca desde el desarrollo hasta el despliegue y la gestión de aplicaciones, utilizando herramientas y servicios de AWS.
+
+* Estrategias para optimizar las imágenes de contendor
+
+    * Utiliza imágenes base proporcionadas por AWS(Amazon linux 2), esto porque ya están almacenadas en cache por el servicio de Lambda.
+
+    * Utilizar compilaciones multietapa: Construye código en imágenes preliminares más grandes. Solo cope las artefactos necesarios, descarta otras cosas. 
+
+    * Construir desde lo estable hasta los cambios frecuentes.
+
+    * Utiliza un único repositorio para funciones con grandes capas, esto porque ECR compara cada capa de una imagen, de contenedor cuando se envía para evitar subir y almacenar duplicados.
+
+    
+*    Solo utilizarlo para cuando se utilicen funciones lambda de gran tamaño.
+ 
+## Versiones y alias de lambda.
+
+
+* Versión de Lambda: Instantánea inmutable del código y configuración de una función Lambda en un momento específico12.
+
+* Alias de Lambda: Puntero a una versión específica de una función Lambda que se puede actualizar para apuntar a diferentes versiones
+
+Cuando se trabaja con lambda se trabaja con una función que tiene la versión $LATEST(Última versión), es una versión que no es inmutable, i.e versión que puede cambiar.
+
+* Para cuando deseemos que sea inmutable, lo que haces es publicar creando una versión.
+
+* Las versiones tienen números de versión crecientes.
+
+* Cada versión tiene su propio arn 
+
+* Verión = código + configuración (no puede cambiar nada - inmutable)
+    
+* Se puede acceder a cada versión de la función lambda.
+
+* Los alias son punteros a version de lambda
+    
+* Los Alias son mutables.
+
+* Los alias permiten el despligue en canary proporcionando pesos a las distintas versiones de la función.
+    
+*    Despliegue Canary (Canary Deployment): Es una estrategia de despliegue de software que introduce una nueva versión de una aplicación a un pequeño subconjunto de usuarios antes de hacerla disponible para todos, esto por medio de pesos.
+ 
+* Los alias tiene sus propios ARN.
+    
+* Los alias no pueden hacer referencia a otro alias.
 
 *
     
