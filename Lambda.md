@@ -1120,20 +1120,47 @@ Forma de exponer una lambda sin necesidad de exponer un http.endpons
         
 * Política Basada en Recursos: Esta política se adjunta directamente a un recurso específico (como un bucket de S3) y define quién puede acceder al recurso y qué acciones pueden realizar lleva campo principal en el json.
 
-*
-
-*
-
-*
-
-*
-    
 * Compartir recursos entre origenes (CORS)
 
     * Si llamas la URL de la función Lambda desde un dominio diferente. 
 
     *  se debe establecer la configuración CORS en la url de la lambda.
-    
+## Lambda y CodeGuru Profiling 
+
+* CodeGuru profiler, es un servicio que permite monitorear el rendimiento del código en la función lambda.
+
+* CodeGuru ayuda a identificar y optimizar las  partes de código que consumen más recursos.
+
+* CodeGuru crea un grupo de perfiles para la función lambda.
+
+
+* Un grupo de perfiles en Amazon CodeGuru Profiler es una colección de datos de rendimiento recopilados de una o más funciones Lambda (o aplicaciones) que se están perfilando. Este grupo permite organizar y analizar los datos de rendimiento de manera estructurada.
+
+* Facilita la comparación del rendimiento entre diferentes versiones de una función Lambda o entre diferentes funciones.
+
+* CodeGuru Profiler puede enviar métricas y datos de rendimiento a CloudWatch para un monitoreo continuo.
+
+* Amazon CodeGuru Profiler soporta tiempos de ejecución en Java y Python, lo que significa que puede analizar y optimizar el rendimiento de aplicaciones escritas en estos lenguajes. 
+
+*  Cuando activas Amazon CodeGuru Profiler para una función Lambda, se realizan varias configuraciones para asegurar que el perfilado funcione correctamente. Aquí te explico cada uno de estos elementos y por qué son necesarios:
+
+    1. Añadir una Capa de CodeGuru Profiler 
+        * Definición: Una capa en Lambda es un archivo ZIP que contiene bibliotecas, dependencias o incluso código personalizado que puedes incluir en tus funciones Lambda.
+         *Propósito: La capa de CodeGuru Profiler contiene el agente de perfilado que recopila datos de rendimiento de tu función Lambda. Sin esta capa, el agente no podría ejecutarse y, por lo tanto, no se podrían recopilar datos de perfilado
+
+    2. Configurar Variables de Entorno 
+
+        * Definición: Las variables de entorno son pares clave-valor que puedes usar para configurar el comportamiento de tu función Lambda sin modificar el código. 
+
+        * Propósito: Las variables de entorno específicas para CodeGuru Profiler (como AWS_CODEGURU_PROFILER_GROUP_ARN y AWS_CODEGURU_PROFILER_ENABLED) indican al agente de perfilado cómo y dónde enviar los datos recopilados. Estas variables son esenciales para que el agente sepa a qué grupo de perfiles debe enviar los datos y para habilitar el perfilado
+
+    3. Añadir la Política AmazonCodeGuruProfilerAgentAccess 
+
+        * Definición: Una política de IAM (Identity and Access Management) define los permisos que se otorgan a una identidad (usuario, grupo o rol) en AWS. 
+
+        * Propósito: La política AmazonCodeGuruProfilerAgentAccess otorga a la función Lambda los permisos necesarios para interactuar con CodeGuru Profiler. Esto incluye permisos para enviar datos de perfilado a CodeGuru y acceder a los recursos necesarios para el perfilado3.
+
+  
 *
 
 *
