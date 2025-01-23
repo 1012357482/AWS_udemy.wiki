@@ -1160,24 +1160,80 @@ Forma de exponer una lambda sin necesidad de exponer un http.endpons
 
         * Propósito: La política AmazonCodeGuruProfilerAgentAccess otorga a la función Lambda los permisos necesarios para interactuar con CodeGuru Profiler. Esto incluye permisos para enviar datos de perfilado a CodeGuru y acceder a los recursos necesarios para el perfilado3.
 
+## Limites AWS Lambda
+
+Los limites están enfocados por región.
+
+* Límites de Ejecución 
+    * Duración Máxima: Una función Lambda puede ejecutarse hasta un máximo de 15 minutos(900 s) por invocación. 
+
+    * Memoria: Puedes asignar entre 128 MB y 10 GB de memoria a una función Lambda( se puede incrementar de a 1 MB). 
+
+    * Concurrencia: El límite predeterminado de ejecuciones concurrentes es de 1,000 por región, pero puedes solicitar un aumento1. 
+
+    * Variables de entorno: Solo 4 KB de variables de entorno.
+
+    * Capacidad de disco en el "contenedor de funciónes" en (/tmp): 512 MB a 10 GB
+
+    * Concurrencia de ejeuciones : 1000 (puede aumentarse con u ticket)
+
+* Límites de Despliegue 
+
+    * Tamaño del Paquete de Despliegue: El tamaño máximo del archivo ZIP de una función Lambda es de 50 MB cuando se sube directamente y 250 MB cuando se sube desde Amazon S3(código + dependencias.). 
+
+    * Capas: Puedes añadir hasta 5 capas a una función Lambda. 
+
+    * Almacenamiento Temporal: Cada función Lambda tiene acceso a 512 MB de almacenamiento temporal en el directorio /tmp.
   
+    * Se puede usar el directorio /tmp para cargar otros archivos al incio.
+
+    * Variables de entorno: Solo 4 KB de variables de entorno.
+    
+## Mejores prácticas en AWS Lambda
+
+
+* Reutilizar el entorno de ejecución: 
+    
+* Minimizar el tamaño del paquete de despliegue: 
+
+    * Descomponer la función si es necesario
+
+    * Recuerda los limites de AWS Lambda.
+
+    * Utilizar capas cuando sea necesario.
+
+
+* Configurar variables de entorno: 
+
+    * Usarlas para String de conexión a BD, S3, etc no poner estos valores en el código.
+
+    * Contraseñas o valores sensibles.. se pueden cifrar utilizando KMS.
+
+    * 
+
+    *
+
+    *
+    
+* Monitorear y asegurar la función: 
+
+* Optimizar el uso de recursos: 
+    
+* Realizar trabajos pesados fuera del controlador de funciones(Handler).
+    
+    * Conéctate a la BD fuera del controlador de funciones. 
+
+    * Inicializar el SDK de AWS fuera de tu controlador de funciones.
+
+    * Introducir dependencias o conjuntos de datos fuera de tu controlador de funciones.
+
+* Evita utilizar código recursivo, nunca hagas que una función Lambda se llame a sí misma.
+
 *
 
 *
-    
-*
 
 *
-    
-*
-
-*
-    
-*
-
-*
-    
-* 
 
   *
     
