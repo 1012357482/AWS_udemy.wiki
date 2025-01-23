@@ -1031,43 +1031,108 @@ Cuando se trabaja con lambda se trabaja con una función que tiene la versión $
     
 * Los alias no pueden hacer referencia a otro alias.
 
-*
+## Lambda y CodeDeploy
+
+* AWS CodeDeploy: Es un servicio que automatiza el despliegue de aplicaciones en diferentes entornos, como instancias de Amazon EC2, AWS Lambda, y Amazon ECS. CodeDeploy se encarga de gestionar el proceso de despliegue, asegurando que las nuevas versiones de tu aplicación se implementen de manera controlada y sin tiempos de inactividad.
+
+* CodeDeploy puede ayudar a automatizar el cambio de tráfico para los alias de Lambda.
+
+* La función esta integrada en el framework SAM.
+
+* Codedeploy varia los porcentajes de los alias a cada versión de la función lambda usando diferentes estrategias.
+
+    * Lineal: Crece el tráfico cada N minutos hasta el 100%
+
+    * Canary : Prueba X % y luego 100%, y agrega Canary 10% cada 5 minutos y así. 
+
+    * AllAtOnce: inmediato.
     
+    * Se pueden crear hooks para comprobar la salud de la función lambda.
+
+        * Hooks pre tráfico: Scripts o funciones que se ejecutan antes de que el tráfico sea redirigido a la nueva versión de la aplicación.
+
+        * Hooks post tráfico: Scripts o funciones que se ejecutan después de que el tráfico ha sido redirigido a la nueva versión de la aplicación
+
+
+* **AppSpec.yml** 
+
+    * Es un archivo de especificaciones de aplicación utilizado por AWS CodeDeploy para gestionar el proceso de despliegue de aplicaciones. 
+
+    * Este archivo define qué se debe instalar, cómo se debe configurar y qué scripts o funciones se deben ejecutar en diferentes puntos del ciclo de vida del despliegue. 
+
+    * Utiliza cuatro parametros oblitarios
+    
+        * Name: Nombre de la función lambda a desplegar.
+
+        * Alias: El nombre de alisa de la función lambda.
+    
+        * CurrentVersion: la versión de la función lambda a la que apunta actualmente.
+
+        * TargetVersion: la vesión de la función lambda a la que se desplaza el tráfico.
+
+## Háblame sobre la URL de la función lambda
+ 
+Forma de exponer una lambda sin necesidad de exponer un http.endpons
+
+* Es un punto de conexión HTTP(S) dedicado para una función Lambda. 
+
+* Permite invocar la función directamente a través de una URL única generada por AWS Lambda, sin necesidad de configurar un API Gateway.
+   
+* Compatible con ipv4 y ipv6
+ 
+* Invoca con cualquier cliente http, solo se puede acceder en internet público
+    
+* No soporta privateLink, osea la url no accede a un vpc privda para esto  aws lambda debe integrase con private link
+
+* soporta politicas basadas en recursos y configuraciónes cors
+    
+* CORS es un mecanismo de seguridad que permite a los servidores controlar cómo los recursos en una página web pueden ser solicitados desde otro dominio distinto al que los sirve. Esto es crucial para aplicaciones web que necesitan interactuar con APIs externas
+
+* Puede aplicarse a cualquier alias de función o $LATEST (no puede aplicarse a otras versión de función.) solo a dolar latest
+    
+* Las politicas se  cofnigura a travez de pliticas.
+
+* Si se necesitamos limitar el acceso y controlar cuando se ejecuta una lambda , se usa la función de concurrencia de lambda.
+    
+* Concurrencia Reservada: Es la cantidad máxima de instancias simultáneas asignadas a una función específica. Esto garantiza que la función siempre tenga suficientes recursos para manejar las solicitudes entrantes, sin ser afectada por otras funciones.
+
+**Seguridad de la URL de la función**
+
+
+
+* Politica Basada en recursos
+
+    * Autoriza a otras cuenta / CIDR específicos(IP's) / IAM principales.
+
+    * AuthType NONE: Es un campo en las políticas que permiten el acceso público y no autenticado a la url.
+
+    * Effect: Permite el acceso público
+
+    * Auth Type AWS_IAM - IAM se utiliza para autenticar y autorizar peticiones.
+
+        * Se evalúan tanto la política basada en identidad como la política basada en recursos del principal.
+        
+        * El principal debe tener permisos Lambda:InvokeFunctionUrl
+        
+        * Misma cuenta - Pólitca basada en la identidad O política basda en recursos como ALLOW.
+         
+* Política Basada en Identidad: Esta política se adjunta a una identidad de IAM (usuario, grupo o rol) y define qué acciones puede realizar esa identidad en uno o más recursos.  
+        
+* Política Basada en Recursos: Esta política se adjunta directamente a un recurso específico (como un bucket de S3) y define quién puede acceder al recurso y qué acciones pueden realizar lleva campo principal en el json.
+
+*
+
+*
+
 *
 
 *
     
-*
+* Compartir recursos entre origenes (CORS)
 
-*
-    
-*
+    * Si llamas la URL de la función Lambda desde un dominio diferente. 
 
-*
-    
-*
-
-*
-    
-*
-
-*
-    
-*
-
-*
-    
-*
-
-*
-    
-*
-
-*
-    
-*
-
-*
+    *  se debe establecer la configuración CORS en la url de la lambda.
     
 *
 
