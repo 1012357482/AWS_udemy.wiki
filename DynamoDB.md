@@ -52,6 +52,7 @@ Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y 
 
 --------------------------
 * Seguridad
+
     La seguridad en DynamoDB sigue el modelo de responsabilidad compartida de AWS. Algunos aspectos clave incluyen:
 
         - Control de Acceso: Utiliza AWS Identity and Access Management (IAM) para controlar quién puede acceder a tus datos.
