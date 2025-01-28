@@ -178,3 +178,41 @@ Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y 
     * La combinación debe ser única para cada elemento.
     * Los datos se agrupan por clave de partición(hast)
     * La clave de partición se puede repetir.
+
+## Modos de capacidad de Lectura/Escritura
+
+* Esto define el como se gestiona la capacidad de la tabla(rendimiento de escritura y lectura)
+
+* Modo aprovisionado (Por defecto)
+    * Mas económico, se especifica el número de escrituras y lectura por segundo.
+    * Se debe planificar la capacidad de antemano.
+    * Paga por la unidad de RCU(lecutra) y WCU(escritura) provisionadas.
+    * Posibilidad de añadir el modo de auto escalado para RCU y WCU
+    * Esta la opción del escalado automático.
+    * Si se supera el rendimiento, esto puede controlarse con la capacidad de ráfaga (Burst Capacity)
+    * Si se ha consumiod la capacidad de ráfaga se obtendrá una excepción de tipo "ProvisionedThroughputExceededException"
+    * Para lo anterior se recomienda un retroceso exponecial 
+    * Burst capacity (capacidad de ráfaga) es una característica que permite a las tablas en modo provisionado manejar picos de tráfico inesperados sin ser inmediatamente limitadas (throttled).
+    * Puede durar hasta 5 minutos la rafaga.
+
+* Modo bajo demanda
+    * Las lectura/escritura aumentan/disminuyen automáticamente con las cargas de trabajo.
+    * No es necesario planificar la capacidad por lo tanto es más costosa.
+    * Se paga por lo que se utiliza.
+    * Ideal para cargas de trabajo impredecibles o con picos pronunciados.
+
+* Se puede cambiar entre modos cada 24 horas.
+
+## Unidades de capacidad de escritura(WCU)
+
+* la unidad 1 **WCU**, representa una escritura por segundo para un elmento de tamaño de 1 KB
+* Si el tamaño del elemento es un decimal o flotante se redondea al valor entero superior.
+* la fórmula es:  número de elmentos \* ( tamaño de cada elemento en KB / tamaño unidad WCU en KB)
+Ejemplo: 
+
+
+
+
+
+
+## Unidades de capacidad de lectura(RCU)
