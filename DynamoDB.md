@@ -165,4 +165,16 @@ Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y 
         - List, Map
     * Tipos de Conjuto(conjutos de tipos de escalares)
         - String set, Number set, binary Set
- 
+
+## Clave primaria 
+
+* Opción 1: Clave de partición (HASH)
+
+    * La clave de partición debe ser única para cada elemento.
+    * la clave de partición debe ser diversa para que los datos estén distribuidos.
+
+* Opción 2: Clave de partición + Clave de ordenación (HASH + RANGO)
+
+    * La combinación debe ser única para cada elemento.
+    * Los datos se agrupan por clave de partición(hast)
+    * La clave de partición se puede repetir.
