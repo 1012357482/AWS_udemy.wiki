@@ -10,15 +10,15 @@ Base de datos no sql sin servidor.
 
     Restaurante: Piensa en DynamoDB como un restaurante donde puedes pedir cualquier plato (datos) y te lo sirven rápidamente. No necesitas preocuparte por cómo se cocina (gestión de servidores), solo disfrutas de la comida (datos).
 
-    Casos de Uso: 
+    - Casos de Uso: 
 
-        Aplicaciones Web y Móviles: Ideal para almacenar datos de usuario, sesiones y perfiles.
+        - Aplicaciones Web y Móviles: Ideal para almacenar datos de usuario, sesiones y perfiles.
 
-        Juegos: Para almacenar datos de estado del juego, puntuaciones y perfiles de jugadores.
+        - Juegos: Para almacenar datos de estado del juego, puntuaciones y perfiles de jugadores.
 
-        IoT: Para manejar grandes volúmenes de datos generados por dispositivos IoT.
+        - IoT: Para manejar grandes volúmenes de datos generados por dispositivos IoT.
 
-        E-commerce: Para gestionar catálogos de productos, carritos de compra y transacciones.
+        - E-commerce: Para gestionar catálogos de productos, carritos de compra y transacciones.
 
 * Arquitectura de Amazon DynamoDB 
 
