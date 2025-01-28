@@ -66,15 +66,15 @@ Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y 
 
     DynamoDB se integra fácilmente con otros servicios de AWS:
 
-    - Amazon S3: Para almacenar datos de respaldo.
+        - Amazon S3: Para almacenar datos de respaldo.
 
-    - AWS Lambda: Para ejecutar código en respuesta a cambios en los datos de DynamoDB.
+        - AWS Lambda: Para ejecutar código en respuesta a cambios en los datos de DynamoDB.
 
-    - Amazon Redshift: Para análisis de datos.
+        - Amazon Redshift: Para análisis de datos.
 
-    - Amazon SageMaker: Para aplicaciones de machine learning.
+        - Amazon SageMaker: Para aplicaciones de machine learning.
 
-    - Amazon EventBridge: Para crear flujos de trabajo basados en eventos.
+        - Amazon EventBridge: Para crear flujos de trabajo basados en eventos.
 
     * Precios
     El precio de DynamoDB se basa en varios factores:
