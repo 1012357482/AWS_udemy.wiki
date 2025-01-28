@@ -200,7 +200,14 @@ Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y 
     * No es necesario planificar la capacidad por lo tanto es más costosa.
     * Se paga por lo que se utiliza.
     * Ideal para cargas de trabajo impredecibles o con picos pronunciados.
-
+    * las R/W aumentan/disminuyen automáticamente de acuerdo a la carga de trabajo.
+    * No se necesita planificar la capacidad( WCU/RCU)
+    * Es más caro por lo ilimitado de las WCU y RCU.
+    * Se cobra por las lecturas/escrituras que utilizas en términos de RRU y WRU 
+        * Unidades de petición de lectura RRU - rendimiento de las lecturas, igual que RCU. 
+        * Unidades de petición de escritura WRU - rendimiento de las escrituras, igual que WCU.
+    * 2,5 veces más caro que la capacidad provisionada.
+    * Las lecturas y escrituras aumentan disminuyen de forma automatica.
 * Se puede cambiar entre modos cada 24 horas.
 
 ## Unidades de capacidad de escritura(WCU)
@@ -208,12 +215,61 @@ Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y 
 * la unidad 1 **WCU**, representa una escritura por segundo para un elmento de tamaño de 1 KB
 * Si el tamaño del elemento es un decimal o flotante se redondea al valor entero superior.
 * la fórmula es:  
-        número de elmentos \* ( tamaño de cada elemento en KB / tamaño unidad WCU en KB)
+        número de elmentos \* ( tamaño de cada elemento en KB / 1 tamaño unidad WCU en KB)
 
+## Lectura fuertemente consistente vs lectura eventualmente consistente.
 
+* Lectura fuertemente consistente
 
+    * Si se lee después de una escritura,si que se obtiene el dato actualizado.
+    * Se debe poner el parámetro "ConsistentRead" en **true** en las llamadas a la API(Getltem, BatchGetlmet, Query, Scan)
+    * Se consume el doble de RCU
+    *
 
+* Lectura eventualmente consistente(pro defecto)
 
-
+    * Si se lee después de una escritura, puede no obtener el dato actualizado.
 
 ## Unidades de capacidad de lectura(RCU)
+
+* Para 1 RCU, representa una lectura fuertemente consistente por segundo, o dos lecturas eventualmente consistentes por segundo, para un elemento de hasta 4 KB de tamaño.
+
+* Esto es que si las lecturas son eventualmente consistentes  el número de lecturas se debe dividir en 2
+
+* Si los elementos son mayores a 4 KB se consumen más RCUs
+
+* Si son lecturas fuertemente consistentes, la formúla es:  
+        número de lecturas \* ( tamaño de cada elemento en KB y si no es multiplo de 4 se debe redonde al mayor multipo de 4 / 4 que es el  tamaño unidad WCU en KB)
+
+* Si son lecturas eventualmente consistentes, la formúla es:  
+        (número de lecturas/2) \* ( tamaño de cada elemento en KB y si no es multiplo de 4 se debe redonde al mayor multipo de 4 / 4 que es el  tamaño unidad WCU en KB)
+
+## Particiones Internas.
+
+* Los datos se almacenan en particiones.
+
+* Las claves de las particiones pasan por un algoritmo hash para saber a que partición van.
+
+* Las WCUs y RCUs se reparten uniformemente por las particiones.
+
+* Supongamos que tienes una tabla con 100 RCUs y 50 WCUs provisionados. Si la tabla se divide en 10 particiones, cada partición inicialmente recibirá 10 RCUs y 5 WCUs. 
+
+## Throttling / Estrangulamiento
+
+* Si se superan los recursos RCUs o WCUs provisionadas, obtenemos una excepción "ProvsisionedThroughputExceededException"
+
+* Motivos: 
+
+    * Claves calientes: una clave de partición que se lee demasiadas veces (Un elemento Popular)
+    * Particiones calientes.
+    * Elementos muy grandes.
+
+
+* Solución:
+
+    * Retroceso exponencial, cuando se encuentra una excepción(disponible en el sdk)
+    * Distribuye las claves de partición tanto como sea posible.
+    * Si hay problemas de RCU, se puede utilizar el acelerador de dynamoDB(Dax)
+    *
+    *
+    *
