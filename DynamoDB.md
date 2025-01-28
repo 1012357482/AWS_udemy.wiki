@@ -61,9 +61,10 @@ Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y 
         - Monitoreo y Auditoría: Puedes usar AWS CloudTrail para registrar todas las llamadas a la API de DynamoDB y Amazon CloudWatch para monitorear el rendimiento y las métricas de seguridad.
 
 
-    * Integración con Otros Servicios
+    
+* Integración con Otros Servicios
 
-    DynamoDB se integra fácilmente con otros servicios de AWS:
+DynamoDB se integra fácilmente con otros servicios de AWS:
 
         - Amazon S3: Para almacenar datos de respaldo.
 
