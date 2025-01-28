@@ -99,3 +99,70 @@ Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y 
         -  Streams: Comprender cómo usar DynamoDB Streams para capturar cambios en los datos.
 
         - Optimización de Rendimiento: Conocer las mejores prácticas para optimizar el rendimiento y el costo.
+
+## Arquitectura tradicional
+
+* Estos sistemas tradicionales aprovechan base de datos RDBMS.
+
+* Su lenguaje es SQL.
+
+* Requisitos estrictos sobre como deben moldearse los datos.
+
+* Capacidad para realizar consultas "JOIN" agregaciones, cálculos complejos.
+
+* Escalado vertical(CPU, RAM)
+
+* Escalado Horizontal(se aumenta la capacidad de lectura añadiendo réplicas de lectura EC2/RDS)
+
+
+## BD no SQl.
+
+* son bd no relacionales.
+
+* no SQL, son como MongoDB, DynamoDB ... etc.
+
+* Estas BD, no soportan consultas "JOIN", no realizan agregaciones "SUM", "AVG"
+
+* No escalan Horizontalmente.
+
+* Todos los datos necesarios de una consulta están presentes en una fila.
+
+* No hay correcto o incorrecto, para NoSQL frente a SQL, sólo se requieren modela los datos correctamente.
+
+
+## Amazon DynamoDB
+
+
+* Es gestionado, se replica en multiples AZ.
+
+* Tiene tipos de tablas para acceso tipos de acceso frecuente e infrecuente.
+
+* Bajo coste y alta capacidad de autoescalado.
+
+* Permite la programación basada en eventos como DynamoDB Streams.
+
+* Millotes de peticiones por segundo, billones de filas, cientos de TB de almacenamiento.
+
+* Integra IAM para seguridad, autorización y administración.
+
+## Conceptos Básicos DynamoDB
+
+* Dynamo DB esta formado, por tabla, 
+
+* Cada tabla tiene una clave primaria que debe ser definida en el momento de su creación.
+
+* cada tabla puede tener un número infinito de elementos( filas. )
+
+* Cada elemento tiene atributos(pueden añadirse con el tiempo - o pueden ser nulos)
+
+* El tamaño máximo de un elemento es de **400 KB**
+
+* Los tipos de datos soportados son:
+
+    * Tipos escalares(un solo valor):
+        - String, nyumber, boolean, binary, null
+    * Tipos documento(son estructures)
+        - List, Map
+    * Tipos de Conjuto(conjutos de tipos de escalares)
+        - String set, Number set, binary Set
+ 
