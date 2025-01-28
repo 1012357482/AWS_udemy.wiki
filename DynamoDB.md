@@ -24,24 +24,24 @@ Base de datos no sql sin servidor.
 
 Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y un rendimiento consistentemente bajo en latencia (típicamente en milisegundos de un solo dígito). Aquí hay algunos aspectos clave de su arquitectura: 
 
-    - Particionamiento y Escalabilidad Horizontal: 
+    * Particionamiento y Escalabilidad Horizontal: 
 
         - DynamoDB utiliza particionamiento para proporcionar escalabilidad horizontal. Cada tabla se divide en múltiples particiones, y cada partición se almacena en múltiples servidores para garantizar la disponibilidad y durabilidad. 
 
         - Las particiones se gestionan automáticamente en función del tamaño de los datos y el tráfico de solicitudes, lo que permite que DynamoDB escale sin problemas a medida que crecen tus necesidades. 
 
-    - Almacenamiento en SSD: 
+    * Almacenamiento en SSD: 
 
         - DynamoDB se ejecuta en una flota de servidores gestionados por AWS que utilizan unidades de estado sólido (SSD) para crear una plataforma de almacenamiento optimizada y de alta densidad. Esto ayuda a mantener un rendimiento constante y baja latencia, independientemente del tamaño de la tabla. 
 
-    - Replicación Multi-Activa: 
+    * Replicación Multi-Activa: 
 
         - DynamoDB soporta replicación multi-activa a través de Global Tables, lo que permite que los datos se repliquen automáticamente en múltiples regiones de AWS. Esto es crucial para aplicaciones globales que requieren alta disponibilidad y baja latencia en todo el mundo. 
 
-    - Transacciones ACID: 
+    * Transacciones ACID: 
         - DynamoDB ofrece soporte para transacciones ACID (Atomicidad, Consistencia, Aislamiento, Durabilidad), lo que permite realizar operaciones complejas de lectura y escritura de manera segura y confiable. 
 
-    - Streams y Eventos: 
+    * Streams y Eventos: 
 
         - DynamoDB Streams permite capturar cambios en los datos de las tablas en tiempo real. Esto es útil para desencadenar eventos y flujos de trabajo en respuesta a cambios en los datos, integrándose fácilmente con servicios como AWS Lambda y Amazon EventBridge.
 
