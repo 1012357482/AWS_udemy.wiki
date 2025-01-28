@@ -62,9 +62,9 @@ Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y 
 
 
     
-* Integración con Otros Servicios
+    * Integración con Otros Servicios
 
-DynamoDB se integra fácilmente con otros servicios de AWS:
+    DynamoDB se integra fácilmente con otros servicios de AWS:
 
         - Amazon S3: Para almacenar datos de respaldo.
 
