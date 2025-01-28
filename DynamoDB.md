@@ -1,0 +1,100 @@
+# DynamoDB
+
+Base de datos no sql sin servidor. 
+
+
+   * Definición: Amazon DynamoDB es un servicio de base de datos NoSQL completamente gestionado que ofrece un rendimiento de milisegundos de un solo dígito a cualquier escala. Es una base de datos serverless, lo que significa que no necesitas gestionar servidores, y soporta replicación multi-activa, transacciones ACID, captura de datos de cambios y índices secundarios.
+
+    * Analogías
+
+    Biblioteca: Imagina que DynamoDB es como una biblioteca gigante. Cada tabla es como una sección de la biblioteca (por ejemplo, ficción, no ficción), y cada ítem en la tabla es como un libro en esa sección. Las claves primarias son como los códigos de barras de los libros, que permiten encontrarlos rápidamente.
+
+    Restaurante: Piensa en DynamoDB como un restaurante donde puedes pedir cualquier plato (datos) y te lo sirven rápidamente. No necesitas preocuparte por cómo se cocina (gestión de servidores), solo disfrutas de la comida (datos).
+
+    Casos de Uso: 
+
+        Aplicaciones Web y Móviles: Ideal para almacenar datos de usuario, sesiones y perfiles.
+
+        Juegos: Para almacenar datos de estado del juego, puntuaciones y perfiles de jugadores.
+
+        IoT: Para manejar grandes volúmenes de datos generados por dispositivos IoT.
+
+        E-commerce: Para gestionar catálogos de productos, carritos de compra y transacciones.
+
+    * Arquitectura de Amazon DynamoDB 
+
+Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y un rendimiento consistentemente bajo en latencia (típicamente en milisegundos de un solo dígito). Aquí hay algunos aspectos clave de su arquitectura: 
+
+    * Particionamiento y Escalabilidad Horizontal: 
+
+        - DynamoDB utiliza particionamiento para proporcionar escalabilidad horizontal. Cada tabla se divide en múltiples particiones, y cada partición se almacena en múltiples servidores para garantizar la disponibilidad y durabilidad. 
+
+        - Las particiones se gestionan automáticamente en función del tamaño de los datos y el tráfico de solicitudes, lo que permite que DynamoDB escale sin problemas a medida que crecen tus necesidades. 
+
+    * Almacenamiento en SSD: 
+
+        - DynamoDB se ejecuta en una flota de servidores gestionados por AWS que utilizan unidades de estado sólido (SSD) para crear una plataforma de almacenamiento optimizada y de alta densidad. Esto ayuda a mantener un rendimiento constante y baja latencia, independientemente del tamaño de la tabla. 
+
+    * Replicación Multi-Activa: 
+
+        - DynamoDB soporta replicación multi-activa a través de Global Tables, lo que permite que los datos se repliquen automáticamente en múltiples regiones de AWS. Esto es crucial para aplicaciones globales que requieren alta disponibilidad y baja latencia en todo el mundo. 
+
+    * Transacciones ACID: 
+        - DynamoDB ofrece soporte para transacciones ACID (Atomicidad, Consistencia, Aislamiento, Durabilidad), lo que permite realizar operaciones complejas de lectura y escritura de manera segura y confiable. 
+
+    * Streams y Eventos: 
+
+        - DynamoDB Streams permite capturar cambios en los datos de las tablas en tiempo real. Esto es útil para desencadenar eventos y flujos de trabajo en respuesta a cambios en los datos, integrándose fácilmente con servicios como AWS Lambda y Amazon EventBridge.
+
+
+
+
+
+
+--------------------------
+    * Seguridad
+    La seguridad en DynamoDB sigue el modelo de responsabilidad compartida de AWS. Algunos aspectos clave incluyen:
+
+        - Control de Acceso: Utiliza AWS Identity and Access Management (IAM) para controlar quién puede acceder a tus datos.
+
+        - Cifrado: Los datos en DynamoDB pueden ser cifrados en reposo usando claves gestionadas por AWS Key Management Service (KMS).
+
+        - Monitoreo y Auditoría: Puedes usar AWS CloudTrail para registrar todas las llamadas a la API de DynamoDB y Amazon CloudWatch para monitorear el rendimiento y las métricas de seguridad.
+
+
+    * Integración con Otros Servicios
+
+    DynamoDB se integra fácilmente con otros servicios de AWS:
+
+        - Amazon S3: Para almacenar datos de respaldo.
+
+        - AWS Lambda: Para ejecutar código en respuesta a cambios en los datos de DynamoDB.
+
+        - Amazon Redshift: Para análisis de datos.
+
+        - Amazon SageMaker: Para aplicaciones de machine learning.
+
+        - Amazon EventBridge: Para crear flujos de trabajo basados en eventos.
+
+    * Precios
+    El precio de DynamoDB se basa en varios factores:
+
+        - Capacidad de Lectura y Escritura: Puedes elegir entre capacidad provisionada (pagas por la capacidad que reservas) y capacidad bajo demanda (pagas por las lecturas y escrituras que realizas).
+
+        - Almacenamiento: Pagas por el almacenamiento utilizado por tus datos.
+
+        - Transferencia de Datos: Pagas por la transferencia de datos entre regiones y fuera de AWS.
+
+        - DynamoDB Streams: Pagas por la cantidad de datos capturados por los streams.
+
+    * Aspectos Relevantes para la Certificación
+
+        - Modelado de Datos: Entender cómo diseñar tablas y elegir claves primarias adecuadas.
+
+        - Índices Secundarios: Saber cuándo y cómo usar índices secundarios globales y locales.
+
+        - Transacciones: Conocer cómo implementar transacciones ACID en DynamoDB.
+
+        -  Streams: Comprender cómo usar DynamoDB Streams para capturar cambios en los datos.
+
+        - Optimización de Rendimiento: Conocer las mejores prácticas para optimizar el rendimiento y el costo.
