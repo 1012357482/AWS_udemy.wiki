@@ -207,8 +207,9 @@ Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y 
 
 * la unidad 1 **WCU**, representa una escritura por segundo para un elmento de tamaño de 1 KB
 * Si el tamaño del elemento es un decimal o flotante se redondea al valor entero superior.
-* la fórmula es:  número de elmentos \* ( tamaño de cada elemento en KB / tamaño unidad WCU en KB)
-Ejemplo: 
+* la fórmula es:  
+        número de elmentos \* ( tamaño de cada elemento en KB / tamaño unidad WCU en KB)
+
 
 
 
