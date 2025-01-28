@@ -2,10 +2,9 @@
 
 Base de datos no sql sin servidor. 
 
+* Definición: Amazon DynamoDB es un servicio de base de datos NoSQL completamente gestionado que ofrece un rendimiento de milisegundos de un solo dígito a cualquier escala. Es una base de datos serverless, lo que significa que no necesitas gestionar servidores, y soporta replicación multi-activa, transacciones ACID, captura de datos de cambios y índices secundarios.
 
-   * Definición: Amazon DynamoDB es un servicio de base de datos NoSQL completamente gestionado que ofrece un rendimiento de milisegundos de un solo dígito a cualquier escala. Es una base de datos serverless, lo que significa que no necesitas gestionar servidores, y soporta replicación multi-activa, transacciones ACID, captura de datos de cambios y índices secundarios.
-
-    * Analogías
+* Analogías
 
     Biblioteca: Imagina que DynamoDB es como una biblioteca gigante. Cada tabla es como una sección de la biblioteca (por ejemplo, ficción, no ficción), y cada ítem en la tabla es como un libro en esa sección. Las claves primarias son como los códigos de barras de los libros, que permiten encontrarlos rápidamente.
 
