@@ -375,3 +375,66 @@ Velocidad: Puede ser lento, especialmente para tablas grandes, ya que debe leer 
 
 ## Escrituras condicionales
 
+Son utilizadas con las operaciones **PutItem** **UpdateItem** **DeleteItem** y  **BatchWriteItem**, para modificarla  osea operaciones de de escritura y determinan si debe modificarse las mas usuales son : 
+
+* attribute_exists
+* attribute_not_exists
+* attribute_type
+* contains(para String)
+* begins_with(para String)
+* ProductCategory In
+* Size
+*between
+
+* Como diferencia se aclara que las expresiones de filtro se usan para lectura, las de condición para escritura.
+* Una buena practica es hacer comparaciones de String
+
+
+## Indicees en DynamoDB
+
+### Indice secundario local lsi
+
+* Aporta una nueva clave de ordenación se ocnserva las otras.
+* consiste en un atributo escalar (String, number o binary)
+* hasta 5 índices secundario local por tabla
+* Deben definirse al crear la tabla
+* Se pueden usar proyecciones de atributos, KEYS_ONLY, INCLUDE , ALL.. i.e solo llaves, incluye llaves y algunos atributos o todo.
+
+### Indice secundario global gsi
+
+* Es proporciona una nueva clave primaria alternativa, (HASH Ó HASH +RANGE) de la tabla base.
+* Acelera las consultas sobre atributos no clave.
+* la clave indice consiste en atributos no escalares.
+* Se pueden usar proyecciones de atributos, KEYS_ONLY, INCLUDE , ALL.. i.e solo llaves, incluye llaves y algunos atributos o todo.
+* Deben proporciona RCUs y WCUs para el índice.
+* Puede añadirse/modificarse tras la creación de la tabla.
+
+### Indices y strangulamiento
+
+El estrangulamiento ocurre cuando las solicitudes a DynamoDB exceden la capacidad provisionada de lectura o escritura. [Cuando esto sucede, DynamoDB rechaza las solicitudes adicionales y devuelve un error
+
+* GSI: 
+    * Si se estrangula las escrituras en GSI, se estrangulará la tabla principal.
+    * Aunque las WCU de las tablas principales estén bien 
+    * Elige con cuidad la calve de partición.
+    * Asigna cuidadosamente la capacidad de tu WCU. 
+
+* LSI: 
+    * Utiliza las WCUs  RCUs de la tabla principal
+    * Sin considreanciones especiales de estrangulamieto.
+
+## Bloqueo Optimista en Dynamo DB
+
+
+* El bloqueo optimista es una estrategia utilizada en DynamoDB para evitar conflictos de escritura y asegurar que los datos no sean sobrescritos accidentalmente por múltiples usuarios o procesos. 
+
+* Este método se basa en el uso de un número de versión que se incrementa cada vez que un ítem es actualizado. 
+
+### Cómo Funciona el Bloqueo Optimista 
+
+* Número de Versión: Cada ítem tiene un atributo que actúa como número de versión. 
+
+* Lectura del Ítem: Cuando un cliente lee un ítem, también obtiene el número de versión actual. 
+
+Actualización del Ítem: El cliente puede actualizar el ítem solo si el número de versión en el servidor coincide con el número de versión que el cliente tiene. Incremento del Número de Versión: Si la actualización es exitosa, el número de versión se incrementa en el servidor. 
+
