@@ -438,3 +438,14 @@ El estrangulamiento ocurre cuando las solicitudes a DynamoDB exceden la capacida
 
 Actualización del Ítem: El cliente puede actualizar el ítem solo si el número de versión en el servidor coincide con el número de versión que el cliente tiene. Incremento del Número de Versión: Si la actualización es exitosa, el número de versión se incrementa en el servidor. 
 
+
+## DAX en Dynamo DB.
+
+
+* Servicio gestionado de Cache en memoria
+* Servicio de alta disponiblidad y sin fisuras.
+* ttl de 5 minutos
+* multiple az, de hasta 11 nodos por clusterse recomiendo usar minimo 3 nodos en ambientes de producción
+* Resuleve problemas de clave caliente(Muchas lecutras.)
+* Tiene integración para el cifrado seguro.
+* Se diferencia este servicio de elasticCache en que Dax es solo para dinamoDB y elasticCache es para cualquier bd, soporta redis y memcache.
