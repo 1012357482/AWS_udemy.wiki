@@ -449,3 +449,61 @@ Actualización del Ítem: El cliente puede actualizar el ítem solo si el númer
 * Resuleve problemas de clave caliente(Muchas lecutras.)
 * Tiene integración para el cifrado seguro.
 * Se diferencia este servicio de elasticCache en que Dax es solo para dinamoDB y elasticCache es para cualquier bd, soporta redis y memcache.
+
+
+## Dynamo DB Streams
+
+Servicio de aws que caputra y procesa los cambios de una tabla en aws en tiempo real y los envia como un stream de información.
+
+* Stream ordenado de modificaciones a nivel de elemento(CREATE UPDATE DELETE) en una tabla.
+
+*  Los registros del stream puede ser enviados a :
+    * Enviados a Kinesis Data Stream
+    * Leídos por AWS Lambda.
+    * Leídos por aplicaciones de la biblioteca de cliente de Kinesis.
+* Hay retención de datos de hasta 24 horas.
+* Casos de uso:
+    * Reaccionar a los cambios en tiempo real.
+    * Analíticas
+    * Insertar en tablas derivadas.
+    * Inserción en elasticSearch
+    * Implementar replicación entre regiones.
+* Posibilidad de elegir la información que se escribe en el streams, usa:
+    * KEYS_ONLY soló atributos clave del elemento modifiacdo
+    * NEW_IMAGE el elemento completo tal y como aparece después de ser modificado.
+    * OLD_IMAGE el elemento completo, tal y co aparecía antes de ser modificado.
+    * NEW_AND_OLD_IMAGES   tanto la imagen nueva como la antigua.
+* DynaDB Streams se compone de fragmentos, al igual que Kinesis Data Streams.
+* Tú no aprovisiona los fragmetnos, estos se aprovisionan y gestionan AWS.
+* Una vez se activa en una tabla DynamoDB Stream, es a partir de ese momento que se registran los cambios en el stream, antes no i.e no es retroactivo.
+
+### Dyanmo deb streams y lambda
+
+En el escenario de conecatr estos dos servicios se debe hacer lo siguiente
+
+    1. Tener la tabla que recoge sus operaciones de modificación y nutrir el DynamoDB Stream.
+    2. Definir un mapeo de fuente de eventos para leer de un DynamoDB Stream
+    3. Asegurarse que la función lambda tiene permisos adecuados.
+    4. Toda función lambda se invoca de forma sincrona(espera respuesta antes de continuar.)
+
+## DynamoDB TTL
+
+Funcion que elimina los elementos despues de una fecha de caducidad
+
+* No consume nunguna WCU
+
+* El atributo TTl debe ser de dato "number" CON VALOR "Unix Epoch tinestamp"
+
+* Los árticulos caducados se eliminan en las 48 horas siguientes a su caducidad.
+
+* Los elementos caducados, que no se han borrado, aparecen  en las lecutaras/consutla/ escaneos(si no se quieren se pueden filtar) 
+
+
+
+### CLI de DynamoDB - Conviene saber
+
+* --projection-expression: uno o más atributos a recuperar
+
+* --filter-expression: filtra los elementos antes de devolvértelos.
+
+*  --page-size Especifica que la CLI de aws recuperar la lista completa de elementos, pero con un mayor número de llamadas a la API en lugar de una sola(1000 elementos)
