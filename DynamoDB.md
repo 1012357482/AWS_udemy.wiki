@@ -270,6 +270,108 @@ Amazon DynamoDB está diseñado para ofrecer alta disponibilidad, durabilidad y 
     * Retroceso exponencial, cuando se encuentra una excepción(disponible en el sdk)
     * Distribuye las claves de partición tanto como sea posible.
     * Si hay problemas de RCU, se puede utilizar el acelerador de dynamoDB(Dax)
-    *
-    *
-    *
+
+## Operaciones Basicas en Dynamo DB
+
+### Escritura de datos
+* Putltem
+    * Crea o ingresa un nuevo elemento, o lo sustituye totalmente un elemento antiguo(Misma clave primaria)
+    * Consume WCUs 
+* UpdateLtem
+    * Edita los atributos de un elmento existente o añade uno nuevo si no existe
+    * Puede utilizarse para implementar contadores atómicos(atributo número que se incremente incondicionalmente)
+* Conditional Writes
+    * Acepta una escritura/actualización/borrdo sólo si se cumplen las condiciones de lo contrario devuelve un errror
+    * No afecata el rendeimiento.
+
+### Lectura de datos.
+
+* GetItem
+    * Lectura basada en clave primaria(hash ó has +range)
+    * Lectura eventualmente consistente.(lecturas por defecto que es más economica y mejor rendimeinto a diferencia de la fuertemente consistenten qu e es la que siempre obtiene los datos más recientes.)
+    * Opción de utilizar lecturas fuertemente consistentes(más rcu puede más)
+    * Se puede especificcar una projectionExpresión para recuperar sólo determinados atributos(similar a la columnas que se escogen de una tabla en sql).
+
+* Consulta: la consulta regresa elementos basados en:
+    * KeyConditionExpression
+        * Valor de clave de partición se usa el operador "=", es obligatorio.
+        * Valor de clave de ordenación se usa "=, <,<=,>,>=, Entre, empieza por", son opcionales
+     
+   * FilterExpressión 
+        * Filtrado adicional después de la operación de consulta(antes que regrese los datos)
+        * Utilizado solo con atributos que no sean clave(no permite atributos HASH O RANGE)
+        * Devuelve:
+            * El número de elementos especificados en Limit
+            * O hasta 1 MB de datos.       
+        * Se puede hacer paginación de resultados.        
+        * se pueden hacer consultas en una tabla, un índice secundario local o un índice secundario global.
+
+* Escaneado
+    * Escanea toda la tabla y luego filtra los datos.
+    * Devuelve hasta 1 MB de datos - utiliza paginación para seguir leyendo.
+    * consume mucha RCU
+    * Limita el impacto utilizando Limit o reduce el tamaño del resultado.
+    * Para un rendimiento más rápido, utiliza escaneado paralelo.
+    * Utilizar ProjectionExpression y FilterExpresion 
+
+### Eliminación de datos.
+
+* DeleteItem
+    * Elimina un solo dato a la vez.
+    * se puede hacer eliminación condicional
+* DeleteTable
+    * Se elimina una tabla y la información 
+    * más rapida que deleteItem
+
+### Operaciones por lotes. 
+
+* Aumenta la latencia porque reduce el número de llamadas a la api.
+* Las operaciones se realizan en paralelo(varias a la vez)
+* parte de un lote puede fallar, por lo que debe volver a intentarlo con elementos fallidos.
+* BatchWriteItem
+    * hata 25 PutItem y/o DeleteItem en una llamada
+    * no sirve para actualizar información para ellos utilizar (UpdateItem)
+    * Hasta 16 mb de datos escritos, hasta 400 KB de datos por elemento
+    * UnprocessedItems para operaciones de escrituras fallidas(backoff/retrocesso exponecia o agregar WCU)
+* BatchGetItem
+    * Regresa elementos de una o varias filas.
+    * Hasta 100 elementos, hasta 16 mb de datos.
+    * lo elementos se recuperan en paralelo para minimizar latencia.
+    * UnprocessedKeys para operaciónes de lectura fallidas se hace backoff o agregar Rcu
+
+### PartiQL
+
+* Lengua SQL compatible con DynamoDB
+* lo unico es que no se pueden hacer joins
+* Ejecuta consultas en varias tablas.
+* se puede usar desde:
+    * Consola admin aws
+    * NoSql Workbench para dynamoDB
+    * API de DynamoDB
+    * AWS CLI
+
+### Consulta (Query) 
+* Uso: Se utiliza para recuperar ítems específicos basados en el valor de la clave primaria (partición y, opcionalmente, clave de ordenación). 
+
+* Eficiencia: Es más eficiente que el escaneo porque solo busca en las particiones que coinciden con la clave primaria. 
+
+* Condiciones: Requiere una KeyConditionExpression para especificar las condiciones de la clave. 
+
+* Velocidad: Generalmente, las consultas son rápidas y pueden devolver resultados en milisegundos1. 
+
+### Escaneo (Scan) 
+Uso: Se utiliza para examinar todos los ítems en una tabla o índice secundario. 
+Eficiencia: Menos eficiente porque analiza toda la tabla, lo que puede ser costoso y lento para tablas grandes. 
+Condiciones: Puede usar una FilterExpression para filtrar los resultados después de escanear, pero esto no reduce el consumo de unidades de capacidad de lectura. 
+Velocidad: Puede ser lento, especialmente para tablas grandes, ya que debe leer cada item. 
+
+### Cuándo Usar Cada Uno 
+* Consulta: Úsala siempre que sea posible, especialmente si conoces los valores de la clave primaria. Es más rápida y eficiente. 
+
+* Escaneo: Úsalo solo cuando necesites recuperar todos los ítems de una tabla o cuando no puedas usar una consulta debido a la falta de un valor de clave primaria. Considera usar índices secundarios globales (GSI) para mejorar la eficiencia1.
+
+
+
+
+## Escrituras condicionales
+
