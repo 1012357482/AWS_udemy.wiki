@@ -503,7 +503,45 @@ Funcion que elimina los elementos despues de una fecha de caducidad
 ### CLI de DynamoDB - Conviene saber
 
 * --projection-expression: uno o más atributos a recuperar
-
+    * Una projection expression (expresión de proyección) en DynamoDB se utiliza para especificar qué atributos de los elementos deben ser devueltos en una operación de lectura (GetItem, Query, Scan). 
+    * Esto permite recuperar solo los atributos necesarios, en lugar de todos los atributos del elemento
+    * Ejemplo: Supongamos que tienes una tabla de productos y solo quieres recuperar los atributos Title y Price de los productos
 * --filter-expression: filtra los elementos antes de devolvértelos.
+    * Una filter expression (expresión de filtro) en DynamoDB se utiliza para refinar los resultados de una consulta (Query) o escaneo (Scan). 
+    * Esta expresión determina qué elementos dentro de los resultados de la consulta deben ser devueltos. 
+    * Los elementos que no cumplen con la expresión de filtro son descartados.
+    * Ejemplo: Supongamos que tienes una tabla de productos y quieres recuperar solo aquellos productos cuyo precio sea mayor a 100:
 
 *  --page-size Especifica que la CLI de aws recuperar la lista completa de elementos, pero con un mayor número de llamadas a la API en lugar de una sola(1000 elementos)
+
+    * En DynamoDB, cuando realizas una operación de consulta (Query) o escaneo (Scan), los resultados se dividen en páginas de datos. 
+    * Cada página puede tener un tamaño máximo de 1 MB. Si los resultados de tu consulta superan este tamaño, DynamoDB devuelve una página de resultados y un indicador (LastEvaluatedKey) que puedes usar para solicitar la siguiente página.
+
+
+* --max-items: Limita el número total de elementos devueltos en la salida de un comando.
+    * Es como un límite en la cantidad de artículos que puedes llevar en una sola compra en una tienda. Aunque la tienda tiene más artículos disponibles, solo puedes llevar un número limitado en cada visita.
+    * Acá si no se regresa el número total de elementos se proporciona un string que es un token, llamado NextToken
+
+*  --starting-token : Reanuda una operación de paginación desde un punto específico utilizando un token obtenido de una operación anterior.
+    * Es como un marcador en un libro. Si no terminas de leer el libro en una sola sesión, puedes usar el marcador para continuar leyendo desde donde lo dejaste.
+    * El valor que se proporciona se utiliza para reanudar la operación de escaneo desde ese punto
+
+### Transacciones en DynamoDB
+
+Son operaciones en conjunto que o se realizan todas(añadir, actualizar , eliminar ) o no se realiza ninguna, en varios elementos de una o varias tablas.
+* Proporcional atomicidad, consistencia, aislamiento y durabilidad(ACID)
+* Modos de lectura:
+    * Consistencia eventual: Puede devolver datos más antiguos, pero es más eficiente. Consume 1 RCU por cada dos lecturas de hasta 4 KB.
+    * Consistencia fuerte: Garantiza que siempre lees los datos más recientes. Consume 1 RCU por cada lectura de hasta 4 KB.
+    * Consistencia transaccional:Garantiza la consistencia ACID. Consume 2 RCUs por cada lectura de hasta 4 KB
+* Modos de escritura:
+    * Estándar: Consume 1 WCU por cada escritura de hasta 1 KB.
+    * Transaccional:Garantiza la consistencia ACID. Consume 2 WCUs por cada escritura de hasta 1 KB
+* Tiene dos operaciones 
+    * TransactGetItems: Recupera múltiples elementos de manera atómica.
+    * TransactWriteItems: Agrupa múltiples acciones de escritura en una sola operación atómica, incluyendo PutItem, UpdateItem y DeleteItem.
+* Casos de uso : transacciones financiera , gestión de pedidos, juegos multijugador.
+
+* Calculo de capacidad para escritura: nun de escrituras X (tamaño elemento kb / 1 kb) * 2(transaccional cost)
+
+* Calculo de capacidad para lectura: nun de escrituras X (tamaño elemento kb mas cercano a multiplo de 4 / 4 kb) * 2(transaccional cost)
