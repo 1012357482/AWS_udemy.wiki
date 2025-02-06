@@ -545,3 +545,29 @@ Son operaciones en conjunto que o se realizan todas(añadir, actualizar , elimin
 * Calculo de capacidad para escritura: nun de escrituras X (tamaño elemento kb / 1 kb) * 2(transaccional cost)
 
 * Calculo de capacidad para lectura: nun de escrituras X (tamaño elemento kb mas cercano a multiplo de 4 / 4 kb) * 2(transaccional cost)
+
+### Dynanmo DB como caché de estado de sesión.
+
+Es común utilizar dynamoDB para almacenar estados de sesión, pero existe ElasticCache para este propósito.
+
+ElastiCache es un servicio de caché en memoria totalmente gestionado que soporta Redis y Memcached. Está diseñado para mejorar el rendimiento de las aplicaciones al almacenar datos frecuentemente accedidos en memoria.
+
+* DyanmoDB vs ElastiCache
+    * ElasticCache es en memoria, pero DynamoDB es sin servidor.
+    * Ambos son almacen de claves/valor
+* DyanmoDB vs EFS
+    * EFS debe conectarse a las instancias EC2 como una unidad de red.
+* DyanmoDB vs EBS vs Intance Store
+    * Ambas solo pueden utilizarse para el almacenamiento en caché local, no para el almacenamiento en caché compartido.
+* DynamoDB vs S3
+    * S3 tiene mayor latencia y no está pensado para objetos pequeños.
+### Fragmentación de escritura en DynamoDB.
+
+Esto sucede cuando digamos se tiene la siguiente estructura : Clave de partición + Clave de ordenación + Atributo
+
+* Supongamos hace que se repita la clave de partición muchas veces y genera problemas de partición en caliente
+* Los puntos calientes ocurren cuando muchas operaciones de escritura se dirigen a la misma clave de partición o a un pequeño conjunto de particiones.
+* Esto puede causar un desequilibrio en la carga de trabajo, donde algunas particiones están sobrecargadas mientras que otras están subutilizadas.
+* Se soluciona agregando un sufijo aleatorio: Se agrega un número aleatorio al final de los valores de la clave de partición para distribuir los elementos entre particiones.
+* Se soluciona agregando un sufijo calculado: Se agrega un número calculado en función de un atributo específico del elemento para distribuir los elementos entre particiones.
+
