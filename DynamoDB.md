@@ -571,3 +571,65 @@ Esto sucede cuando digamos se tiene la siguiente estructura : Clave de partició
 * Se soluciona agregando un sufijo aleatorio: Se agrega un número aleatorio al final de los valores de la clave de partición para distribuir los elementos entre particiones.
 * Se soluciona agregando un sufijo calculado: Se agrega un número calculado en función de un atributo específico del elemento para distribuir los elementos entre particiones.
 
+
+### Tipos de escritura DynamoDB
+
+* Escrituras concurrentes
+    * Es cuando digamos dos personas actualiza un campo de un elemento por lo cual se sobreescribe el segundo.(no recomendada)
+* Escrituras condicionales
+    * Soluciona el tema de escrituras concurrentes, actualiza un valor de un campo si digamos tiene un valor especifico actualmente.
+* Escrituras atómicas
+    * Es cuando digamos hay dos personas que actualizan un campo que aumente, si la primera aumenta 1 unidad y la segunda 2 unidades, entonces finalmente quedara actualizada con 3 unidades.
+* Escrituras por lotes.
+    * Es cuando se actualizan o escriben muchos elementos a la vez.
+
+
+### Patrones de DynamoDB con S3.
+
+* Patrón de objetos grandes.
+    * Se sabe que dynamoDB tiene un tamañao de 400 kb por elmento.
+    * DynamoDB funciona bn con objetos pequeños, por lo que para objetos grandes se debe almacenar en un bucke s3, esto se referncia en la tabla de dynamoDB usando metadata(url de imagen , video etc en s3).
+    *
+* Indexación de metadatos de objetos en s3.
+    *  Se puede almacenar datos de cargas en s3 que invacoa una lambda que almacena info de la carga y la data en una tabla de DynamoDB.
+    *  Se logra usando Bucket s3 y tabla de Dynamo DB.
+### Operaciones en Dynamo DB.
+
+* Limpieza de tablas.
+    * Opción 1: Escanear + DeleteItem
+        * Es muy lento consume RCU y WCU, es caro
+    * Opción 2: Eliminar tabla + Recrear tabla
+        * Rápido, eficiente y barato.
+* Copiar una tabla DynamoDB 
+    * Opción 1: Utilizar AWS Data Pipeline
+        * AWS Data Pipeline es un servicio web que permite automatizar el movimiento y la transformación de datos entre diferentes servicios de AWS. 
+        * Puedes usar Data Pipeline para exportar datos de una tabla de DynamoDB a un bucket de S3 y luego importarlos a otra tabla de DynamoDB.
+        * Piensa en AWS Data Pipeline como una cinta transportadora automatizada en una fábrica. La cinta transportadora mueve productos (datos) de una sección (DynamoDB) a otra (S3) y luego a su destino final (otra tabla de DynamoDB) sin intervención manual.
+
+    * Opción 2: Copiar y restaurar en una nueva tabla. 
+        *
+    * Opción 3: Escanear + PutItem o BatchWriteItem
+        * Escribir tu propio código.
+
+## Dynamo DB seguridad y otras características.
+
+* Seguridad
+    * Endpoints para acceder a dinaamo DB sin usar internet.
+    * Uso de grupos IAM
+    * Cifrado en reposo con KMS, y en transijo mediante SSL/TLS
+* Función de copia de seguridad y cifrado
+    * La recuperación puntual (Point-In-Time Recovery, PITR) en Amazon RDS permite restaurar una instancia de base de datos a un momento específico en el pasado. 
+    * Esto es útil para recuperar datos después de un error o pérdida de datos, asegurando que puedes volver a un estado anterior de la base de datos.
+    * Sin impacto en el rendimiento.
+* Tablas globales.
+Son utilizadas para hacer replicaicón multiregión son multiactivas y de alto rendimiento
+* DynamoDB local 
+    * Desarroll y teste aplicaciones localmente sin acceder al servidio web de Dynamo DB.
+* AWS Database Migration Service
+    * Servicio que puede utilizarse para migrar a DynamoDB desde MongoDB, Oracle, Mysql y S3.
+### Para cuando los usuarios deban interactuar directamente con DynamoDB
+    * Se debe uar un proveedor de identidad como (aws cognito, google, facebook, opeid, saml) para proporcionar credencia tempora de aws, obtener un rol con persmio y ahí si acceder a la tabla de DynamoDB
+* utilizando web identity federation o cognito identity pools, cada usuario obtine credenciales de AWS.
+* puede asignar un rol iam a esto usuaro con condión para limitar us acceso api a dynamoDB
+* LeadingKeys limita el acceso a nivel de fila para los usuario en la clave primaria(osea el id del usuario debe estar en la clave primaria)
+* Atributos - limita los atributos específico que el usuario  puede ver.
