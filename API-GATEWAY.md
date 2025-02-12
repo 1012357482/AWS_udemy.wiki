@@ -110,3 +110,78 @@ Un despliegue canario es una estrategia de despliegue que permite introducir una
 - Un despliegue azul-verde (blue-green) es una estrategia de despliegue que implica tener dos entornos idénticos (azul y verde). Uno de los entornos (por ejemplo, azul) está en producción, mientras que el otro (verde) se utiliza para pruebas. Cuando la nueva versión está lista, se despliega en el entorno verde y, una vez verificada, el tráfico se redirige al entorno verde, convirtiéndolo en el nuevo entorno de producción.
 
 - Un despliegue A/B es una estrategia de despliegue que permite probar dos versiones diferentes de una aplicación o API (versión A y versión B) con diferentes grupos de usuarios al mismo tiempo. Esto te permite comparar el rendimiento y la aceptación de ambas versiones para tomar decisiones informadas sobre cuál versión implementar de manera definitiva.
+
+## API Gateway Tipos de integración
+
+1. Integración de Proxy de Lambda
+- Definición: Permite que API Gateway actúe como un proxy para una función Lambda. 
+- Concepto: Simplifica la configuración al permitir que API Gateway pase la solicitud directamente a la función Lambda y reciba la respuesta sin necesidad de configuraciones adicionales. 
+- Casos de Uso: Ideal para aplicaciones serverless donde la lógica de negocio se implementa en funciones Lambda.
+- la petición entrante del cliente es la entrada a Lambda
+- la función es responsable de la lógica de la petición/respuesta
+
+2. Integración de Lambda Personalizada
+- Definición: Permite una configuración más detallada y personalizada de la integración con Lambda. 
+- Concepto: Requiere la configuración de plantillas de mapeo para transformar las solicitudes y respuestas entre API Gateway y Lambda. 
+- Casos de Uso: Útil cuando necesitas un control más granular sobre cómo se manejan las solicitudes y respuestas.
+
+3. Integración de Proxy HTTP
+- Definición: Permite que API Gateway actúe como un proxy para un endpoint HTTP. 
+- Concepto: Simplifica la configuración al permitir que API Gateway pase la solicitud directamente al endpoint HTTP y reciba la respuesta sin configuraciones adicionales. 
+- Casos de Uso: Ideal para exponer servicios HTTP existentes a través de API Gateway.
+- Sin plantilla de mapeo
+- la petición http se pasa al backend
+- La respuesta http del backen es renviada por el api gateway
+- Posibilidad de añadir cabeceras http
+- se pueden agregar keys de api
+
+4. Integración HTTP Personalizada
+- Definición: Permite una configuración más detallada y personalizada de la integración con un endpoint HTTP. 
+- Concepto: Requiere la configuración de plantillas de mapeo para transformar las solicitudes y respuestas entre API Gateway y el endpoint HTTP. 
+- Casos de Uso: Útil cuando necesitas un control más granular sobre cómo se manejan las solicitudes y respuestas.
+
+5. Integración de Servicio de AWS
+- Definición: Permite que API Gateway interactúe directamente con otros servicios de AWS. 
+- Concepto: Configura API Gateway para invocar acciones específicas de servicios de AWS como DynamoDB, S3, SNS, etc. 
+- Casos de Uso: Ideal para construir APIs que interactúan directamente con otros servicios de AWS sin necesidad de un backend adicional.
+
+6. Integración Simulada (Mock)
+- Definición: Permite que API Gateway responda a las solicitudes sin necesidad de un backend. 
+- Concepto: Configura respuestas simuladas directamente en API Gateway. 
+- Casos de Uso: Útil para pruebas y desarrollo, o para proporcionar respuestas estáticas sin necesidad de un backend.
+- Caso no enfocado en producción.
+
+## Plantillas de mapeo(integración aws y http)
+- Las plantillas de mapeo se puede utilizara para modificar peticiones/respuestas
+- Renombrar/modificar los parámetros de la cadena de consulta
+- Modificar el contenido del cuerpo
+- Añadir cabeceras 
+- Uso del lenguaje VTL(Velocity template language);
+- Es un lenguaje de plantillas utilizado principalmente en el desarrollo web para generar contenido dinámico.
+
+## API Gateway - Open API spec
+
+- Forma común de definir la api rest , utilizan la definición de api como código.
+- Importa la especificación OpenAPI 3.0 existente a API Gateway.
+    - Método. Define el método HTTP (GET, POST, PUT, DELETE, etc.) que la API soporta.
+    - Petición de método. Describe los parámetros y encabezados que la API espera recibir.
+    - Petición de integración. Define cómo API Gateway debe transformar y enviar la solicitud al backend (por ejemplo, una función Lambda o un endpoint HTTP).
+    - Metódo de respuesta
+    - Extensiones de AWS para API Gateway y configurar cada una de las opciones.
+- Puedes exportar la API actual como OpenAPI spec
+- Las OpenApi spec se pueden escribir en YAML o JSON
+- Usando OpenAPI podemos generar SDK para nuestras aplicaciones.
+
+## Validación de peticiones.
+
+Se puede configurar una validación básica de peticiones,  antes de proceder con la petición de integración.
+
+- La validación de peticiones en AWS API Gateway es un proceso que asegura que las solicitudes entrantes a tu API cumplen con ciertos criterios antes de ser procesadas por el backend. 
+
+- Esto ayuda a reducir las llamadas innecesarias al backend y mejora la seguridad y la integridad de los datos.
+
+- Tipos de validación
+    - Validación de Parámetros: Verifica que los parámetros en el URI, la cadena de consulta y los encabezados estén presentes y no estén vacíos.
+    - Validación del Cuerpo de la Solicitud(Payload): Verifica que el cuerpo de la solicitud cumpla con un esquema de modelo especificado, generalmente en formato JSON.
+- Cuando falla la validación regresa inmediatamente un error 400
+- En OpenAPI se puede configurar la validación de peticiones importando el archivo de definiciones OpenAPI
