@@ -270,11 +270,122 @@ Las métricas son por etapa, posibilidad de activar métricas detalladas
     - 400 petición errónea.
     - 403 Acceso denegado, WAF filtrado 
     - 429 Cuota máxima supera Throttle estrangulamiento
-    -
-    -
+
 - 5xx significa errores del lado del servidor
     - 502 Excepción de gateway incorrecto, normalmente por una salida incompatible devuelta desde un backend de intración proxy Lambda y ocasionalmente por invocaciones fuera de orden debido a cargas pesadas.
     - 503 Excepción de servicio no disponible
     - 504 Fallo de integración - ej: Endpoint RequesTimed-out-Exception
     - Las peticiones de API Gateway expiran después de un máximo de 29 segundos.
  
+## CORS - Activado en la API Gateway
+
+- Debe estar activado cuando se reciban llamadas a la API desde otro dominio
+
+- La petición previa OPTIONS debe contener las siguientes cabeceras.
+    - Acces-Control-Allow-Methods
+    - Acces-Control-Allow-Headers
+    - Acces-Control-Allow-Origin
+- CORS puede activarse a través de la consola.
+Es funciona de la siguiente manera:
+    -  Una página en un s3 necesita contenido de un api gateway
+    - por lo que hace un petición e prevuelo con OPTIONS/ al api gateway
+    - este envía una respuesta de prevuelo con las cabeceras, Acces-Control-Allow-Headers(http s3) - Acces-Control-Allow-Origin(GET,PUT,DELETE, ETC)
+    - Luego el navegador del s3 envia un peticion GET/
+- Si se usa una integración con proxy -lambda se debe agregar la cabecera <Acces-Control-Allow-Origin:"*"> en los headers del cuerpo de la función lambda.
+- Volver a desplegar para evidenciar los cambios.
+
+## Seguridad en API Gateway
+
+- Permisos IAM
+    - Crea una autorización de política IAM y adjúntala a un usuario/rol
+    - autenticación = iam | Autorización = política iam
+    - Se aprovecha la capacidad sig v4, donde las credenciales IAM están en las cabeceras.
+    - (SigV4) es el protocolo de firma de AWS utilizado para agregar información de autenticación a las solicitudes de API de AWS. Este proceso asegura que las solicitudes sean auténticas y no hayan sido alteradas durante su transmisión.
+- Políticas de recursos
+    - documentos JSON que controlan el acceso a tus APIs. Estas políticas especifican qué entidades (usuarios, roles, etc.) pueden invocar tus APIs y bajo qué condiciones 
+    - Permite el acceso entre cuentas(Combinando con IAM), cuentas cruzadas.
+    - Permite una direción ip especifica
+    - Permite endpoint de vpc
+- Cognito user pools
+
+Cognito es una base de datos de usuarios.
+    - Cognito gestiona completamente el ciclo de vida del usuario, el token caduca automáticamente.
+    - Api gateway verifica la identidad automáticamente desde aws cognito
+    - No requiere implementación personalizada
+    - Autenticación = Cognito user pools | autorización = método api gateway
+    - Se recupera el token del cognito user pools y se proporciona por la api rest el token 
+- Autorizador de lambda, conocido previamente o antes como autorizadores personalizados
+    - Autorizador basado en token , ejemplo jwt u Oauth
+    - Un autorizador lambda basado en parámetros de petición(cabecera, query string, stage var).
+    - Lambda debe devolver una política IAM para el usuario, la política resultante se almacena en caché
+    - Autenticación = externa | autorizzción = función lambda, que asu vex consulta el siste de autenciación externa o de terceros.
+    - la función lambda  autorizadora que esta en el api gateway es la valida el iam y el api gatewa y almacena la politica en cache.
+## Resumen
+
+- IAM
+    - Ideal para usuarios / roles que ya están dentro de tu cuenta AWS + política de recursos para cuentas cruzadas.
+    - Gestiona la autenticación + autorización.
+    - aprovecha la firma v4
+- Cognito user pools
+    - Gestiona tu propio pool de usuarios
+    - No necesita escribir código personalizado
+    - Debes implementar autorización en el backend
+- Autorizador personalizado
+    - Ideal para tokens de terceros
+    - Muy flexible en cuanto a qué política IAM se devuelve
+    - Gestiona la verifiacción de autenticación + autorización de la función lambda
+    - paga por invocación lambda, los resultados se almacenan en cache.
+
+## api http vs api rest
+
+
+- api http
+    - No usa mapeo de datos(osea no transfoma el mensaje entre el cliente y el back end)
+    - Usa protocolo de comnicación 
+    - Api de tipo proxy lambda osea el backend es una labmda
+    - Soporte para oidc y oAuth 2.0 y soporte integrado para CORS
+    - Sin planes de usoni claves de API.
+
+- api rest
+    - todas las funciones de http api excepto la integración con openid connect /oauth 2.0
+    - adicional para rest api se debe definir politica de recursos
+    -
+    -
+- OAuth 2.0 es un protocolo de autorización que permite a las aplicaciones obtener acceso limitado a los recursos de un usuario sin exponer sus credenciales, utilizando tokens de acceso emitidos por un servidor de autorización. OpenID Connect (OIDC) es una capa de identidad construida sobre OAuth 2.0, que añade autenticación permitiendo a las aplicaciones verificar la identidad del usuario mediante un ID Token, además de obtener información adicional sobre el usuario a través del UserInfo Endpoint. Mientras OAuth 2.0 se centra en la autorización, OIDC añade autenticación para proporcionar una solución completa de identidad y acceso.
+
+
+## WebSocket API
+
+Websocket: comunicación interactiva bidireccional entre el navegador de un usuario y un servidor.
+
+- El servidor no puede enviar información al cliente.
+
+- Esto permite casos de uso de aplicaciones con estado
+
+- Las aplicaciones con estado son aquellas que mantienen información sobre las interacciones pasadas con los usuarios, sistemas o elementos, y utilizan esta información para influir en las interacciones futuras
+
+- Las API de WebSocket se utilizan a menudo en aplicaciones en tiempo real(chat, colaboración , juegos , multijugador y plataformas de comercio financiero)
+
+- Funciona con servido de AWS(lambda, dynamodb) o enpoints http
+    - Hace uso de funciones lambda llamadas **onConnect**, para establecer una conexión con el servicio
+    - y para enviar mensaje se usa una lambda llamada send message
+    - para desconcetarse usa lambda llamada onDisconnect.
+- Conexión a la API.
+    - usa un url del websocket, invoca la función lambda onConnect
+    - esta función lambada usa un connectionID para el recurso
+    - se reutiliza el connectionID
+    - Si el servidor quiere enviar un mensae de retorno hace un mensaje de retorno
+-Operaciones URL de conexión
+    - POST envía un mensaje del servidor al cliente WS conectado
+    - GET Obtiene el último estado de conexión del cliente WS conectado
+    - DELETE Desconectar el cliente conectado de la conexión WS
+    - url de conexión : wss//abcdef.execute-api.us-west-1.amazonaws.com/dev/@connections/ConnectionID
+- Enrutamiento websocket
+    - Los mensajes JSON entrante se enrutan a un backend diferente.
+    - Si no hay rutas, se envian a $default
+    - Estos enrutamiento se definen por consola
+    - La ruta se conecta al back -edn
+    -
+    -
+    -
+    -
