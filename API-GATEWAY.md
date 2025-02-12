@@ -185,3 +185,62 @@ Se puede configurar una validación básica de peticiones,  antes de proceder co
     - Validación del Cuerpo de la Solicitud(Payload): Verifica que el cuerpo de la solicitud cumpla con un esquema de modelo especificado, generalmente en formato JSON.
 - Cuando falla la validación regresa inmediatamente un error 400
 - En OpenAPI se puede configurar la validación de peticiones importando el archivo de definiciones OpenAPI
+
+
+## Almacenamiento en Caché
+
+El almacenamiento en caché en AWS API Gateway es una característica que permite almacenar en caché las respuestas de los endpoints de tu API. Esto puede reducir el número de llamadas realizadas al backend y mejorar la latencia de las solicitudes a la API.
+
+- Este almacenamiento en caché reduce el número de llamada realizadas al backend.
+
+- El TTL tiempo de vida por defecto es de 300 segundos varia entre 0s y 3600s
+
+- Es posible anula la configuraicón de cache por metodo 
+- Opción de cifrado de caché
+- Capacidad de caché entre 0,5 GB y 237 GB.
+- Usar la caché es caro, tiene sentido usarlo en prod, puede no tenerlo en dev/test
+
+## Invalidación de caché de la API Gateway
+
+Elimnar o modificar la caché
+
+- Capaz de vaciar toda la caché, invalidarla totalmente.
+
+-  Los cliente pueden invalidar la cha con la cabecera **Cache-Control:max-age=0**, con la debida autorización IAM.
+-  Si no se impone una política InvalidateCache(o se elige la casilla requiere autorización en consola), cualquier cliente puede invalidar la caché en la API.
+
+## Planes de uso y claves de api 
+
+Es cuando se requiere poner una API a disposición de tus clientes como oferta($)
+
+- Plan de uso
+    - Quién puede acceder a una o más etapas y métodos de la API desplegada
+    - Cuanto y a que velocidad pueden acceder.
+    - Utiliza claves API para identificar a los clientes de la API y medir el acceso.
+    - Configura los límites de estrangulamiento y de cuota que se aplican a cada cliente individual.
+- Claves API/API Keys
+    - Son valores  de strings alfanuméricos para distribuir entre tus clientes
+    - EJ: dfaljdlj413413dljfqlrjlfaldfjladf
+    - Se pueden utlizar con planes de uso para controlar acceso
+    - Los limites de estrangulamientos se aplican a las claves API.
+    - El estrangulamiento limita el número de solicitudes que una clave de API puede hacer en un período de tiempo específico. 
+
+## Orden correcto para las claves API
+
+    - Para configurar un plan de uso
+        - Crea una o varias API, configura los métodos para que requieran una clave API y despliegue las API en las etapas.
+        - Genera o importa claves API para distribuirlas a los desarrolladores de aplicaciones(clientes) que vayan a utilizar la API
+        - Crea el plan de uso con los límites de aceleración y cuota deseados.
+        - Asocia las etapas API y las claves API al plan de uso
+        - Quienes llamen a la API deben proporcionar una clave de API asignada en la cabecera **x-api-key** en las peticiones a la API.
+        -
+        -
+        -
+## Logs y rastreo con API Gateway 
+
+- Logs de cloudWatch
+    - 
+    - 
+    - 
+    - 
+- X-ray
