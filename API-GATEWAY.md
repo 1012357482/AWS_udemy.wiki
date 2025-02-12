@@ -239,8 +239,42 @@ Es cuando se requiere poner una API a disposición de tus clientes como oferta($
 ## Logs y rastreo con API Gateway 
 
 - Logs de cloudWatch
-    - 
-    - 
-    - 
+    - Los logs contienen información sobre el cuerpo de la petición/respuesta
+    - Se deben habilitar los logs de cloudWatch en el nivel de etapa
+    - Puedes anular la configuración por API
     - 
 - X-ray
+    - Habilita el rastreo para obtener información adiciona sobre las peticiones en api gateway
+    - x-ray api gateway + aws te ofrece la imagen complenta de la arquitectura
+
+## Métricas de cloudWatch
+
+Las métricas son por etapa, posibilidad de activar métricas detalladas
+    - CacheHitCount y CacheMissCount: eficacia de la caché
+    - Count: el número de solicitude de la api en un periodo determinado, se puede filtrar
+    - IntegrationLatency: El tiempo transcurrido entre el momento en que API Gateway trasmite una petición al backend y el momento en que recibe una respuesta del backen.
+    - Latency: El tiempo que transcurre entre que API Gateway recibe una petición de un cliente y otros gastos generales de la API Gateway.
+    - 4xxError del lado del cliente y 5xxError del lado del servidor.
+## Estrangulamiento / Limitación de API Gateway
+- Límite de la cuenta
+    - API Gateway limita las peticiones a 10000 peticiones en todas las API
+    - Límita suave que puede aumentarse abriendo un ticket
+- En caso de estrangulamiento / limitación  se genra un error 429 demasiadas peticiones
+- Puedes establecer limite de etapa y método para mejorar el rendimiento.
+- Se puede definir planes de uso para limitar por cliente
+- Si una api no se limita puede hacer que se estrangulen las demás apis.
+
+## Errores 
+
+- 4xx significa errores del cliente
+    - 400 petición errónea.
+    - 403 Acceso denegado, WAF filtrado 
+    - 429 Cuota máxima supera Throttle estrangulamiento
+    -
+    -
+- 5xx significa errores del lado del servidor
+    - 502 Excepción de gateway incorrecto, normalmente por una salida incompatible devuelta desde un backend de intración proxy Lambda y ocasionalmente por invocaciones fuera de orden debido a cargas pesadas.
+    - 503 Excepción de servicio no disponible
+    - 504 Fallo de integración - ej: Endpoint RequesTimed-out-Exception
+    - Las peticiones de API Gateway expiran después de un máximo de 29 segundos.
+ 
