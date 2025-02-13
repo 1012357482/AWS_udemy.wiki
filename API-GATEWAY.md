@@ -385,7 +385,23 @@ Websocket: comunicación interactiva bidireccional entre el navegador de un usua
     - Si no hay rutas, se envian a $default
     - Estos enrutamiento se definen por consola
     - La ruta se conecta al back -edn
-    -
-    -
+## Dudas
+
+### Etapa (Stage)
+Una **etapa** en API Gateway es una referencia específica a una implementación de una API. Es como una instantánea de la API en un momento dado. Las etapas te permiten gestionar y optimizar diferentes versiones de tu API. Por ejemplo, puedes tener una etapa para desarrollo (dev), otra para pruebas (test) y otra para producción (prod). Cada etapa puede tener configuraciones específicas, como almacenamiento en caché, límites de solicitudes y variables de etapa.
+
+### Plan de Uso (Usage Plan)
+Un **plan de uso** es una forma de gestionar y controlar el acceso a tus APIs. Define quién puede acceder a una o más etapas y métodos de una API, y establece límites de solicitudes y cuotas para controlar el uso. Los planes de uso utilizan claves de API para identificar a los clientes que pueden acceder a las etapas de la API asociadas a cada clave. Esto ayuda a evitar el uso excesivo y garantiza que los recursos de la API se utilicen de manera eficiente.
+
+### Alias
+Un **alias** en AWS Lambda es un puntero a una versión específica de una función Lambda. Los alias permiten gestionar diferentes versiones de una función Lambda sin cambiar el código de la API. Por ejemplo, puedes tener un alias "prod" que apunte a la versión estable de tu función Lambda y un alias "beta" que apunte a una versión en desarrollo. Esto facilita la implementación y el manejo de diferentes entornos (como desarrollo, pruebas y producción) en combinación con API Gateway.
+
+: Configuración de una etapa para una API de REST en API Gateway
+: Uso de variables de etapa para una API de REST en API Gateway
+: Trabaje con Amazon API Gateway y los alias de AWS Lambda
+    
+- En el contexto de un API Gateway, habilitar CORS es crucial cuando deseas que tu API sea accesible desde aplicaciones web que se ejecutan en diferentes dominios. Por ejemplo, si tu API está alojada en https://miapi.com y quieres que una aplicación web en https://miapp.com pueda acceder a ella, necesitas habilitar CORS.
+
+Habilitar CORS en un API Gateway permite que las solicitudes HTTP incluyan encabezados específicos que indican al navegador que la solicitud está permitida. Esto es especialmente útil para aplicaciones web que necesitan interactuar con APIs externas, ya que sin CORS, el navegador bloquearía estas solicitudes por razones de seguridad.
     -
     -
