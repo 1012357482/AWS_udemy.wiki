@@ -79,9 +79,131 @@ AWS CodeCommit, usa repos privados y sin límite de tamaño, se le puede agregar
     - Acceso entre cuentas: Usar roles IAM o aws sts para proporcionar un token de acceso temporal.
 
         - La API AssumeRole de AWS STS (Security Token Service) permite obtener credenciales de seguridad temporales que puedes usar para acceder a recursos de AWS
+## AWS CodePipeline  
 
-    -
+- Es un flujo de trabajo visual para orquestar tu CICD
 
-    -
+    - Fuentes: Repositorio de código (CodeCommit, GitHub, Bitbucket). 
+    - Construcción: Compilación y empaquetado del código (CodeBuild). 
+    - Testing: Pruebas unitarias, de integración y de seguridad. 
+    - Implementación: Despliegue en entornos de prueba y producción (CodeDeploy).
 
-    -
+
+- Fuentes: Codecommit, ECR, S3, Bitbucket, Github
+- Construcción del pipelilne: Codebuild, jenkins, cludbees
+- Testing: CodeBuild, AWS DEvice farm, herramiento de terceros.
+- Implementación: usa codedeploy, elastick beans stalk cloudformation.
+- El servicio code pipleine Consta de diferentes etapas:
+    - Pueden tener acciones secuenciales o paralelas.
+
+    - Ejemplo: Construcción -> Test -> Deploy -> Test de carga  ->
+
+    - Si el test por ejemplo falla no se hara el deploy.
+
+    - Cada etapa tiene una aprobación manual: En el contexto de un pipeline de CI/CD es un paso en el que se requiere la intervención humana para revisar y aprobar los cambios antes de que se desplieguen en el entorno de producción.  
+
+### Artefactos
+
+Cada estapa del pipeline crea un artefacto, y los almacena en bucket S3 y se pasa a la siguiente etapa.
+- Cada artefacto de salida es el entrante de la siguente etapa
+
+### Solución de problemas.
+
+- Se debe usar cludwatch events(AWS EventBridge), para crear evento en pipeline fallidos o etapasa canceladas.
+
+    - Si el codepipeline falla una etapa, el pipeline se detiene y se puede obtener información en la consola.
+
+    - Si el pipeline no puede realizar una acción, asegúrate de que el "rol de servicio IAM" adjunto tiene suficientes permisos IAM.
+
+    - AWS cloudTrail puede utilizarse para auditar las llamadas a la API de AWS.
+
+    - A un pipeline se le conoce como canalización.
+
+- En AWS CodePipeline, un grupo de acción es un conjunto de acciones que se ejecutan en una etapa específica de la canalización. Las acciones dentro de un grupo pueden ejecutarse en serie (una después de otra) o en paralelo (al mismo tiempo).
+
+- En CodePipeline se puede iniciar un pipeline:
+
+    - Eventos : AWS CodePipeline puede iniciar una canalización en respuesta a eventos específicos. Estos eventos pueden ser configurados utilizando Amazon CloudWatch Events o Amazon EventBridge. Por ejemplo, puedes configurar un evento para que se dispare cuando se realiza un commit en un repositorio de código fuente, como AWS CodeCommit
+        - Ideal para integraciones con otros servicios de AWS y para automatizar flujos de trabajo basados en eventos específicos, como la finalización de una compilación o la creación de una nueva versión de una aplicación.
+
+    - Webhooks: Los webhooks permiten que servicios externos, como GitHub(sirve con eventos generalmente), notifiquen a CodePipeline cuando ocurre un evento, como un push a un repositorio. Cuando se configura un webhook devolución http, CodePipeline puede iniciar una canalización inmediatamente después de recibir la notificación del evento. Esto es útil para integraciones con sistemas de control de versiones externos y para asegurar que las canalizaciones se ejecuten en tiempo real.
+        - erfecto para integraciones con repositorios de código externos como GitHub, asegurando que las canalizaciones se ejecuten inmediatamente después de un cambio en el código.
+
+
+    - Polling: El polling es un método en el que CodePipeline verifica periódicamente si hay cambios en la fuente de código. Si se detecta un cambio, se inicia la ejecución de la canalización. Este método es menos eficiente que los eventos y los webhooks, ya que implica consultas regulares a la fuente de código, pero puede ser útil en situaciones donde los eventos o webhooks no están disponibles.
+
+        - Útil como método de respaldo cuando no se pueden utilizar eventos o webhooks, aunque es menos eficiente.
+
+### Propietarion en Codepipeline 
+
+- AWS: para servicios de AWS.
+- 3ra parte: Github o alexa skills
+- Personalizado: Jenkins
+
+### Tipos de accion:
+Las acciones cuyo propietario es AWS son proporcionadas y gestionadas directamente por los servicios de AWS.
+- Fuente: S3, ECR, GitHub
+- Build/Construir: CodeBuild, Jenkins
+- Test: CodeBuild, Device Farm, Jenkins
+- Aprobación: Manual
+- Invocar: Lambda
+- Deploy : S3, CloudFormation, CodeDeploy, ElasticBeanstalk, OpsWorks, ECS, Service, Catalog
+
+
+Se debe destacar que la aprobación manual el propietarios es aws y la aprobación es manual, y se puede desencadenar un trigger a un tema SNS a su vez se envía un correo a un usuario, el usuario debe tener IAM y necesita dos permisos en ele action: "codepipeline:GetPipeline\*" y "codepipeline:PutApprovalResult\*" 
+
+## AWS CodeBuild
+
+- Nos permite tomar el código de una fuente: CodeCommit,S3, Github
+- usa Instrucciones de compilación: mediante un yml  buildspec.ymo o insertando en la consola.
+- Los logs de salida se almacenan en s3 o cloud watch logs
+- Utiliza métricas de cloudwatch para supervisar  las estádisticas de compilación.
+- Utiliza cloudwatch Events para detectar compilaciones fallidas y activar notificadiones.
+- Utiliza las Alarmas de cloudWatch para notificar si se neceista umbrales de fallos
+- Los proyectos de construcción pueden definirse dentor de codepipeline o codebuild.
+
+### Soporta de entornos
+
+- Java
+- Ruby
+- Python
+- Go
+- Node.js
+- Android
+- Net Core
+- PHP
+- Docker
+
+### Como  funciona.
+
+    - En el repo o fuente esta el codigo fuente + el archivo buildspec.yml
+        -  El archivo builspec.yml debe estar en la raiz del código. y se compone de las siguientes partes:
+        -  env: define variables de entorno
+        -  parameter-store: varaibles almacenada en almacén de parametros ssm(El almacén de parámetros de AWS Systems Manager (SSM) es un servicio que permite almacenar y gestionar de forma segura datos de configuración y secretos. )
+        -  secrets-manager: variables almacenada en en aws secrets manager.
+        -  fases - especifica los comandos a ejecutar 
+            - install: instala dependencias que puedas necesitar para la compilación
+            - pre_build: comando finales para ejecutar antes de construir
+            - Build - comandos de construcción actual
+            -  post_build - toques finales (por ejemplo salida zip )
+        -  artefactos: que subir a s3 (cifrado con kms)
+        -  caché - archivos que almacenar en caché (normalmente dependencias) en s3 para acelerar la construcción en el futuro.
+    - CodeBuild: usa el código en donde se ejecuta la construcción, esto usa docker y una imagen.
+        -  usa docker para el preempaquetado
+        -  usa bucket s3 como cach opcional(almacen y recupera piezas reutilizables)
+        -  almacena los logs en s3, o cloudwatch logs
+        -  finalmente esto da un artefacto que se almacenara en un bucket S3.  
+### Construcción local.
+
+Para solucionar problemas profundos más alla de los logs, se debe ejecutar CodeBuild localmente, se debe usar docker y usar el agente codebuild
+
+### CodeBuild - Dentro de VPC
+
+Por defecto, los contenedores CodeBuild se lanzan fuera de la VPC.
+    - No pueden acceder a los recursos de una VPC.
+    - se puede especificar una configuración de una vpc
+        - VPC ID
+        - ID de subred
+        - ID de grupos de seguridad
+    - Entonces la compilación podrá acceer a los recursos de tu VPC(RDS, ElasticCache, EC2)
+    - Casos de uso: Test de integración, consulta de datos, balanceadores de carga.
