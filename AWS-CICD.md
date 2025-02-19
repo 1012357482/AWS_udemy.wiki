@@ -207,3 +207,73 @@ Por defecto, los contenedores CodeBuild se lanzan fuera de la VPC.
         - ID de grupos de seguridad
     - Entonces la compilación podrá acceer a los recursos de tu VPC(RDS, ElasticCache, EC2)
     - Casos de uso: Test de integración, consulta de datos, balanceadores de carga.
+
+### Integración con CludFormation
+
+- CloudFormation se utiliza para desplegar infraestructura complejas mediante una API. Hay dos llamadas importantes en cloudformation
+    - CREATE_UPDATE: Crea o actualiza un stack existente , en cualquier ambiente
+    - DELETE_ONLY: Elimina un stack existente.
+
+## AWS CodeDeploy
+
+- Imagina que la aplicación se dese desplegar de forma automática en muchas instancias EC2
+
+- Imagina que muchas instancias tiene la v1 y se desean pasar a la versión 2.
+
+- Existen varias formas de gestionar los despliegues utilizando herramientas de código abierto.
+
+- Pero para esto existe CodeDeploy.
+
+- Pasos para que funcione code deploy
+    - Si se va a desplegar en instancias ec2, cada una debe tener el agente Codedeploy(el cual constantemente hace pulling al código fuente).
+    - El agente está continuamente sondeando a AWS CodeDeploy .
+    - La aplicaicón usando appspec.yml se extrae de github o el recpo 
+    - Las instancias EC2 ejecutarán las instrucciones de despliegue en appspec.yml
+    - El Agente codeDeploy informará del éxito/fracaso del despliegue.
+
+### Componentes principales.
+
+- Aplicación: Un nombre unico funciona como contenedor(lo que vamos a desplegar)
+- Plataforma informática: ec2 u onpremise, lambda, aws ecs
+- Configuración de despliegue: Conjunto de reglas de despliegue
+    - EC2/OnPremise: especifica el número mínimo de instancias sanas para el despliegue:
+    - AWS Lambda o ECS: Especifica cómo se enruta el tráfico a tus versiones actualizadas.
+- Grupo de despliegue: Grupo de instancias ec2 etiquetadas
+- Tipo de despliegue: Metodo para desplegar la aplicación 
+    - In situ: método de implementación que actualiza la aplicación en una flota de servidores existente sin reemplazar los componentes de la infraestructura.(Se detiene todo y se actualiza)
+    - Blue/gree, solo ec2, lambdam ecs: estrategia de implementación que crea dos entornos idénticos, uno para la versión actual de una aplicación y otro para la nueva
+- Perfil de instancia IAM: dar permiso a ec2 para acceder a s3 o github
+- Revisión de la aplicación: código de la aplicación + archivo yml
+- Rol de servicio: un rol IAM  para que codeDeploy realice opeaciones en instancias EC2, ASG, ELB
+- Revisión de destino: la revisión más reciente que quieres desplegar en un grupo de despliegue.
+### appspec.yml
+
+- Files: Cómo crear y copiar desde s3/github al sistema de archivos
+    - source(fuente)
+    - destination(Destino)
+- hooks: Conjunto de instrucciones a realiza para desplegar la nueva versión(estos pueden tener time out), el orden es:
+    - ApplicationStop
+    - DownloadBundle
+    - BeforeInstall
+    - Install
+    - AfterInstall
+    - ApplicationStart
+    - ValidateService
+
+### Configuración del despliegue.
+- Configuraciones:
+    - Uno a la vez: Una instancia EC2 a la vez, si falla una instancia se detiene el despliegue.
+    - Medio a la vez: 50%
+    - Todos a la vez: Rápido pero sin host "sano"=tiempo de inactividad. Es bueno para desarrollo.
+    - Personalizada: host sanom ejemplo mínimo 75%
+- Fallos:
+    - Las instancias EC2 permanecen en estado "Fallido"
+    - Los nuevos despliegues se desplegarán primero en instancias fallidas.
+    - Para revertir, se vuelve a desplegar el despliegue anterior o actio la reversión automatica de fallos.
+- Grupos de despliegue:
+    - Un consjunto de instancias EC2 etiquetadas.
+    - Directamente a un ASG.
+    - Mezcla de ASG/ Etiquetas para que puedas construir segmentos de despliegue.
+    - Personalización en scripts con variables de entorno DEPLOYMENT_GROUP_NAME
+- Despiegue en situ mitad a mitad. la mitada versión 1 y la versión 2 la otra mitad
+- Blue/Green un ASG escala mas instancias y el load balacer apunta a la versión antigua.
