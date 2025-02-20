@@ -277,3 +277,80 @@ Por defecto, los contenedores CodeBuild se lanzan fuera de la VPC.
     - Personalización en scripts con variables de entorno DEPLOYMENT_GROUP_NAME
 - Despiegue en situ mitad a mitad. la mitada versión 1 y la versión 2 la otra mitad
 - Blue/Green un ASG escala mas instancias y el load balacer apunta a la versión antigua.
+
+### CodeArtifact
+
+- Los paquetes de software dependen unos de otros para construirse, a esto se le llamada dependencias de código.
+- Almacenar y recuperar estas dependencias se denomina **Gestión de artefactos**
+- Tradicionalmente se debe configurar el propio sistema de gestión de artefactos.
+- CodeArtifact es una gestión de artefactos segura, escalable y rentable para el desarrollo de software.
+- Funciona con herrameintas comunes de gestión de dependencias como Maven, Gradlle, nmp, arn, twine, pipo y NuGet.
+- Los desarrolladores y codeBuild pueden recuperar las dependencias directamente desde CodeArtifact.
+- Todos los artefactos viven en un vpc, o pueden vivir fuera de amazon.
+- Aws code artifact tiene un dominio en una vpc estos dominios tienen varios repositorios.
+- A su vez estos repositorios se conectan por un proxy a los repositorios púuublicos de artefactos(ejemplo npm, pip)
+- Estas dependcias quedan almacendas en la cache de codeARtifact
+    - npm java
+    - pip en python
+    - Nuget .Net
+    - Maven Java
+- Se puden impulsar los propios artefactos que pueden enviar a code artifact para no usar 
+- Codebuild acude a codeartifact
+
+### CodeArtifact Integración con eventBridge
+
+- ¿Como los cambios como codeArtifact, Pueden desecandenar acciones en aws?
+
+- Estos eventos en code artifact pueden ser:
+    - Cuando se crea un paquete
+    - Cuando se elimina un paqute
+    - Cuando modifica una versión del paquete.
+- Las anteriores acciones crean eventos y se registran en un repositorio de eventos, llamado eventBridge, se pueden invocar varios servicios lambda, stepfuncions, sns, sqs, codePipeline(CodeCommit, Codebuild, CodeDeploy).
+
+- CodeArtifact, tiene una politica de recursos.
+    - Puede utilizarse para autorizar a otra cuenta a acceer a CodeArtifact.
+    - Una entidad de seguridad determinada puede leer todos los paquetes de un repositorio o ninguno de ellos.
+
+### CodeArtifact - Repositorios Upstream
+
+- Pueden haber repositorios anidados los upstream son los que estan más arriba
+
+- En AWS CodeArtifact, un repositorio upstream es un repositorio que se configura como fuente de - ---paquetes para otro repositorio, conocido como repositorio downstream.
+
+- Un repositorio upstream permite que un repositorio downstream acceda a los paquetes almacenados en él. 
+
+- Permite a un cliente gestor de paquetes acceder alos paquetes contenidos en más  de un repositorio utilizando un único endpoint.
+
+- Pueden haber hasta 10 repositorios ascendentes.
+
+- Solo una conexión externa
+
+### Para que una conexión externa.
+
+Una conexión externa en una conexión entre codeARtifact y un repo externo
+
+- Un repo tiene como máximo una conexión externa.
+
+- El repo upstream almacenara en cache los paqutes en vez de cada repo downstream
+
+### Retención de paquetes.
+
+Si una versión de paquete solicitada se encuentra en un repositorio upstream, se conserva una referencia a ella y siempre está disponible en el repositorio downstream.
+
+La versión del paquete conservada no se ve afectada por cambios en el repositoro  Upstream(borrado, actualización del paquete)
+
+Los repositorios intermendios no conservan el paquete. solo lo tienen el downstream(bajo) y el upstream que se conecta al repo externo, los intermedios no.
+
+### Dominios de codeArtifact
+
+- Almacenamiento deduplicados - el activo sólo debe almacenarse una vez en un domino aunque esté disponible en muchos repositorios.
+
+- Copia rápida: solo se actualiza el registro de metadasto cuando se extraen paquete de un repositorio Upstream codeartifact a un repo dowstream
+
+- Compartir fácilmente entre repositorios y equipos: todos los archivos y metadatos se cifran con una única clave de aws kms.
+
+- Aplicar políticas en múltiples repositorios: El administrador del dominio puede aplicar políticas en todo el dominio, como por ejemplo: 
+    - Restringir qué cuentas tiene acceso a los repositorios del dominio.
+    - Quién puede configurar conexiones a repositorio públicos para utilizarlos como fuentes de paquetes.
+
+- 
