@@ -69,3 +69,48 @@ Permite a los desarrolladores probar funciones Lambda y endpoints de API Gateway
     - sam local generate-event
     - Genera cargas útiles de muesra para fuentes de eventos
     - S3, API Gateway, SNS, Kinesis, DynamoDB
+
+### Resumen SAM
+
+- SAM se basa en cloudFormation: Es una extensión simplificada de aws cloud formation
+    - Se usa la sintaxis simplificada SAM, para definir los recursos sin servidor.
+    - 
+
+- SAM requiere las secciones **Transform** y **Resources**
+    - Transform indica que efectivamente se usara la plantilla SAM para AWS.
+    - Resoruces, acá se definene los recursos de la aplicación, como funciones lambada, etc
+
+- Comandos que se deben conocer
+ 
+    - sam build: obtener dependencias y crear artefactos de despliegue locales.
+    - sam package: empaquetar y subir a Amazon S3, generar plantilla CF
+    - sam deploy: despliega en CloudFormation
+    - sam deploy: despliega en Cloud formation
+
+- Plantilla de política SAM para definir fácilmente la política IAM
+
+- SAM se integra con CodeDeploy para desplegar en alias Lambada.
+
+### Serveless Application Repository (SAR)
+
+Respositorio gestionando para aplicaciones sin servidor, permite a equipos, organizaciones y desarrolladores individuales almacenar y compartir aplicaciones reutilizables. Facilita la creación y despliegue de arquitectura sin servidor de manera eficiente.
+
+- Las aplicaciones se empaquetan utilizando SAM
+- Construye y publica aplicaciones que puedan ser reutilizadas por las organizaciones.
+    - Se pueden compartir públicamente
+    - Puedes compartirse con cuentas específicas de AWS
+- Esto evita duplicar el trabajo y pasar directamente a la publicación.
+- La configuración y el comportamiento de la aplicación pueden personalizarse mediante variables de entorno
+
+Casos de uso:
+
+    - Compartir aplicaciones: Publicar aplicaciones sin servidor para que otros desarrolladores las utilicen.
+    - Despliegue rápido:
+    - Reutilización:
+
+
+-
+
+-
+
+-
