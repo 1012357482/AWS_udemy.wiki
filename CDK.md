@@ -71,13 +71,36 @@
 | cdk diff    | Ver las diferencias entre el CDK local y el stack desplegado    |
 | cdk destroy    | Destruye los stacks    |
 
+### CDK Bootstrapping
 
+- El proceso de aprovisionamiento de recursos para CDK antes de que puedas implementar aplicaciones CDK en un entorno AWS.
+- Ayuda a asegurarse de que tu cuenta de AWS tiene ciertos recursos y permisos configurados. Esto es lo que hace el bootstrapping.
+- Entorno AWS = cuenta y región
+- Se crea el stack de cloudFormation llamado CDKToolkit y contiene:
+    - S3 Bucket: para almacenar archivos.
+    - Roles IAM para conceder permisos para realizar despliegues.
+- Debes ejecutar el siguiente ocmando para cada nuevo entorno:
+    - cdk bootstrap aws://<aws_account>/<aws_region>
+- De lo contrario obtendrá un error "La política contiene una declaración con uno o más principales no válidos"
 
-    -
-    -
-    -
-    -
-    -
+### Testing en AWS CDK: 
+
+- Es el proceso de verificar que la infraestructura definida en tu aplicación CDK se comporta como esperas. AWS CDK permite escribir pruebas automatizadas para tu infraestructura utilizando frameworks de prueba populares como Jest para TypeScript y JavaScript, y Pytest para Python.
+
+- Pruebas Unitarias: Verificar que los recursos definidos en tu aplicación CDK tienen las propiedades correctas.
+
+- Pruebas de Integración: Asegurarse de que los recursos interactúan correctamente entre sí.
+
+- Pruebas de Regresión: Detectar cambios no deseados en la infraestructura cuando se realizan modificaciones.
+
+- Hay dos tipos de Test
+    - Aserciones de grano fino(comunes): 
+        - Testean aspectos específicos de la plantilla de cloudformation. 
+        - por ejemplo si un recurso tiene un propiedad con un valor especifico
+    - Test de Snapshot:
+        - Testea la plantilla CloudFormation sintetizada frente a un plantilla de referncia almacenada previamente.
+- Para importar una plantilla
+        - Template.fromStack(MyStack): stack construido en CDK.
     -
 ## Casos de uso CDK.
 - Definición de la infraestructura, 
