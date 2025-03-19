@@ -102,4 +102,144 @@ En el diagrama de flujo se evidencia en cada estado los siguiente colores
 ## Analogía
 
 Piensa en las tareas de actividad como un trabajador externo que realiza tareas específicas y luego informa sobre el resultado. El token de tarea es como un "ticket de espera" que permite pausar el flujo de trabajo hasta que el trabajador externo complete su tarea y devuelva el ticket. 
-       -
+
+
+## Step funcions - standard vs Express
+
+- Standard: diseñado para flujo de trabajo de larga duración.
+    - Mas costoso debido a su durabilidad
+    - Alta durabilidad y seguimiento detallado.
+    - Generalmente asíncrono.
+    - Dura hata un año.
+    - Ejecución exacta una vez.
+    - más de 2000/segundo
+    - Cobro en funión del # número de trasnsacciones.
+    - Casos de uso, transacciones no idempotente(como un cobro de factura, en pagos no hay idempotencia.).
+    -
+    -
+- Express: Perfecto para flujos de trabajo de corta duración y alta frecuencia.
+    - Más económico para tareas rápidas.
+    - Menor durabilidad y seguimiento básico
+    - Puede ser síncrono o asíncrono.
+    - Duración de hasta 5 minutos
+    - Ejecución de mas de 100.000 / seg    
+    - Historial en cloud watch logs
+    - Cobro en función del número de ejecuciones, duración y consumo de memoria.
+    - Casos de uso , iot, sensores, streaming ...etc
+    - Syncrono 
+        - Syncrono espera que el flujo de trabajo de cumpla.
+        - Necesita una respuesta inmediata
+        - Ejemplo, orquestar microservicios.
+        - Puede invocarse desde API Gateway o función lambda.
+        -
+    - Asyncrono
+        - Asyncrono significa que no espera a que el proceso termine.
+        - NO necesita una respuesta inmediata, ideal para servicios de mensajeria.
+
+
+
+## AWS AppSync
+    -
+    -
+    -
+    -
+    -
+    -
+
+        -
+        -
+        -
+    -
+    -
+    -
+
+## AWS Amplify
+    - Servicio que permite crear API de GraphQL para acceder, manipular y combinar datos de múltiples fuentes de datos.
+    - facilita la sincronización en tiempo real y la progración sin conexión.
+    - GraphQL(api) facilita que la aplicaciones obtengan exactamente los datos que necesitan
+        - Almacenes de datos NoSQL, BD sql, API's http etc
+        - Se integra con DynamoDB, Aurora, OpenSearch y otros
+        - Fuentes personalizadas con AWS Lambda.
+    - Esto incluye combinar datos de una o varias fuentes
+    - Recupera datos en tiempo real con WebScoket o MQTT en WebSocket
+    - Lo anterior es un remplazo para cognitosync para la syncronización de datos locales y el acceso a datos.
+    - Parea aplicaciones móviles: acceso a datos locales y sincronización de datos.
+    - Todo comienza con la carga de un GraphQL schema(si o si)
+    - Todas las metricas van a cloudwatch
+    - la seguridad para que las aplicación interactuen con GRAPHQL de aws appsync, usa 4 forma de autorización
+        - API_KEY
+        - AWS_IAM: usuario iam
+        - OPENID_CONNECT: proveedor de OpenID Connect/ jwt
+        - AMAZON_COGNITO_USER_POOLS:
+        - Para dominios personalizados se usa cloudfront delante de appSync
+
+## AWS Amplify 
+
+Servicio que sirve para crear aplicaciones móviles y web.
+- Incluye bibliotecas, componentes de UI, una CLI y un servicio de hosting.
+- Amplify Studio: cosntruye front y backend
+    - Conjunto de herramientas para iniciarse en la creación de aplicaciones web.
+    - Es como un "Elastic Beanstalk" para aplicaciones móviles web
+    - funciones imprescindibles como:
+        - Almacenamieto de datos
+        - Autenticación
+        - Almacenamiento
+        - Machine learning
+    - Bibliotecas front-end con componentes lsitos para usar para React.js, Vue, Javascript, IOS, Android,Flutter etc
+    - Incorpora las mejores prácticas de AWS para la fiabilidad, seguridad y escalabilidad.
+    - Construye y despliega con Amplify CLI o Amplify Studio.
+    - usa el comando: amplify init
+- Autenticación,usa: amplify add auth
+    - Aprovecha Amazon cognito 
+    - Realiza registro de usuarios, autenticación, recuperación de cuenta y otras operaciones.
+    - Soporta MFA, Social Sign-in, etc...
+    - Componente de interfaz de usuarios prediseñados
+- Almacenamiento almacen de datos; aplify add api
+    - Aprovecha amazon appsync y dynamo db para almacenar datos.
+    - trabaja con datos locales y concronizalos automáticamente en el cloud sin código complejo.
+    - Potenciado por GraphQL
+    - Capacidades offline y en tiempo real
+Alojamiento, amplify add hosting :
+    - Crea y aloja aplicaciones web modernas.
+    - CICD 
+    - Previsualización de peticiones
+    - Dominios personalizados
+    - supervisión 
+    - Redirección y cabeceras personalizadas
+- Testing   
+    - Ejecuta test de extremo a extremo (E2E) en la fase de test en Amplify 
+    - Detecta regresiones ante de pasar el código a producción
+    - Utiliza el paso test para ejecutar cualquier comando de prueba en tiempo de compilación
+    - usa el archivo amplify.yml
+    - Integrado con el framwork de test cypress.
+    - te permite generar informes de interfaz de usuario para tus test
+    -
+
+- Amplify CLI: Configura un backend de Amplify con un flujo de trabajo CLI guiado
+    - 
+    -
+    -
+    - 
+    -
+    -
+- Amplify Libraries: Conecta tu aplicación a los servios AWS existentes(Cognito, S3  y más)
+    - 
+    -
+    -
+    - 
+    -
+    -
+- Amplify Hosting: Aloja aplicaciones web o sitios web seguros, fiables y rápidos a travéz de la red de entrega de contenido de AWS.
+    - 
+    -
+    -
+    - 
+    -
+    -
+
+        -
+        -
+        -
+    -
+    -
+    -
