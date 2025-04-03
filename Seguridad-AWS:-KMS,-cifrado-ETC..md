@@ -77,3 +77,79 @@
 3. Comparte la snapshot cifrada.
 4. en destino , se crea una copia de la snapshot, cifrada con una CMK en la cuenta.
 5. Crea un volumen a parta de la snapshot.
+
+ # Resumen de Explicaciones sobre AWS KMS
+
+## Tipos de Claves KMS
+
+- **Claves KMS:** Son esenciales para la gestión de cifrado en AWS.
+  - **Simétricas:** Utilizan una única clave para cifrar y descifrar datos. Ejemplo: Claves utilizadas por servicios como S3, EBS y RDS.
+  - **Asimétricas:** Consisten en un par de claves (pública y privada). Ejemplo: Claves utilizadas para cifrar mensajes y verificar firmas digitales.
+
+## CMK (Customer Master Key)
+
+- **CMK Simétrica:** Utiliza una única clave secreta de 256 bits para cifrar y descifrar datos. Ejemplo: Cifrado de archivos en S3.
+- **CMK Asimétrica:** Utiliza un par de claves (pública y privada) para cifrar y descifrar datos. Ejemplo: Cifrado de mensajes seguros.
+
+## Tipos de Claves en AWS KMS
+
+- **Clave Administrada por AWS:** Gratis, creada y gestionada automáticamente por AWS. Ejemplo: `aws/s3`.
+- **Clave Gestionada por el Cliente (CMK):** $1 USD por mes, creada y gestionada por el cliente. Ejemplo: Claves personalizadas para aplicaciones.
+- **Clave Gestionada por el Cliente Importada:** $1 USD por mes, creada fuera de AWS y luego importada. Ejemplo: Claves generadas por sistemas externos.
+
+## Políticas de Bucket en S3 vs. Políticas de IAM
+
+- **Política de Bucket:** Controla el acceso a los objetos dentro de un bucket de S3. Ejemplo: Permisos de solo lectura para usuarios anónimos.
+- **Política de IAM:** Controla el acceso de identidades de IAM a los recursos de AWS. Ejemplo: Permisos de administración para usuarios.
+
+## Políticas de Clave KMS
+
+- **Política de Clave:** Define los permisos y el control de acceso para una clave KMS específica. Ejemplo: Permisos para administrar y usar la clave.
+
+## Acceso Cruzado en AWS
+
+- **Acceso Cruzado:** Permite que los recursos y usuarios de una cuenta de AWS accedan a recursos en otra cuenta. Ejemplo: Desarrolladores en la cuenta de desarrollo accediendo a datos en la cuenta de producción.
+
+## Patrones de Cifrado KMS
+
+- **Cifrado de Datos en Reposo:** Protege los datos almacenados. Ejemplo: Cifrado de registros médicos en S3.
+- **Cifrado de Datos en Tránsito:** Protege los datos durante la transferencia. Ejemplo: Uso de TLS para cifrar transacciones bancarias.
+- **Cifrado de Claves de Datos:** Genera claves de datos temporales para cifrar grandes volúmenes de datos. Ejemplo: Cifrado de archivos de video en S3.
+
+## Cifrado de Paquetes
+
+- **Cifrado de Paquetes:** Creación de archivos cifrados para transferir datos de manera segura. Ejemplo: Envío de documentos financieros a un auditor externo.
+
+## API de Cifrado y Descifrado
+
+- **Encrypt:** Cifra datos en texto plano utilizando una clave KMS. Límite de 4,096 bytes.
+- **Decrypt:** Descifra datos cifrados utilizando una clave KMS.
+
+## GenerateDataKey vs. GenerateDataKeyWithoutPlaintext
+
+- **GenerateDataKey:** Genera una clave de datos en texto plano y cifrada.
+- **GenerateDataKeyWithoutPlaintext:** Genera solo la clave de datos cifrada.
+
+## SDK de Cifrado
+
+- **AWS Encryption SDK:** Facilita el cifrado y descifrado de datos en aplicaciones, siguiendo las mejores prácticas del sector.
+
+# KMS Simétrica 
+
+- Encrypt:
+    - Cifra hasta 4 kb de datos a través de KMS
+    - Esta operación toma texto plano y lo convierte en datos cifrados utlizando la clave simetrica.
+
+- GenerateDataKey:
+    - Genera una única clave simétrica de datos (DEK)
+    - Devuelve una copia en texto plano de la clave de datos.
+    - y una coía cifrada con la CMK que especifiques
+    - la clave de texto plano se usa para cifrar datos fuera de kms,
+    - la cifrada se alacena junto con los datos cifrados para cuando se necesite descifrar los datos, se usa la clave cifrada.
+- GenerateDataKeyWithoutPlainText:
+    - Genera una DEK para utilizarla en algún momento(no inmediatemante)
+    - DEK cifrado con la CMK que especifiques (se debe utilizar descifrar después)
+    - No devuelve la clave en texto plano.
+
+- Decrypt:
+    - Descifra hasta 4 KB de datos(incluida las claves de cifrado de datos)
