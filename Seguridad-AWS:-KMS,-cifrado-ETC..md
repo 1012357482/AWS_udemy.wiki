@@ -153,3 +153,78 @@
 
 - Decrypt:
     - Descifra hasta 4 KB de datos(incluida las claves de cifrado de datos)
+
+## Resumen de Clave de Bucket S3 SSE-KMS
+
+### ¿Qué es la clave de bucket S3 SSE-KMS?
+
+La **clave de bucket S3 SSE-KMS** es una característica de Amazon S3 que utiliza claves gestionadas por AWS Key Management Service (KMS) para cifrar datos en el lado del servidor. En lugar de generar una clave de cifrado individual para cada objeto, se utiliza una clave de nivel de bucket que se mantiene temporalmente en S3.
+
+### Beneficios
+
+1. **Reducción de costos**: Disminuye el tráfico de solicitudes a AWS KMS, lo que puede reducir los costos de cifrado hasta en un 99%.
+2. **Mejor rendimiento**: Menos solicitudes a AWS KMS significa un acceso más rápido a los objetos cifrados.
+3. **Simplicidad**: Se puede configurar fácilmente en la consola de AWS, sin necesidad de modificar las aplicaciones de cliente.
+
+### Configuración
+
+Puedes configurar tu bucket para utilizar una clave de bucket de S3 para SSE-KMS mediante la consola de Amazon S3, la API de REST, los SDK de AWS, la AWS Command Line Interface (AWS CLI) o AWS CloudFormation.
+
+### Analogía
+
+Piensa en la clave de bucket S3 como una llave maestra que abre muchas cerraduras (objetos) en lugar de tener una llave diferente para cada cerradura. Esto hace que el proceso sea más eficiente y económico.
+
+## Resumen de Cuotas de Servicio de AWS KMS
+
+### Cuotas de Servicio de AWS KMS
+
+AWS KMS aplica dos tipos de cuotas para asegurar que el servicio sea eficiente y responda adecuadamente a todos los usuarios:
+
+1. **Cuotas de Recursos**: Estas cuotas se refieren a los límites en la cantidad de recursos que puedes crear y gestionar, como claves, alias y concesiones. Por ejemplo, hay un límite en el tamaño del documento de política de claves y en la cantidad de almacenes de claves del AWS CloudHSM.
+
+2. **Cuotas de Solicitud**: Estas cuotas se refieren a la cantidad de solicitudes que puedes realizar a la API de AWS KMS por segundo. Cada cuota se calcula de forma independiente para cada región y cuenta de AWS.
+
+### Precios de AWS KMS
+
+1. **Almacenamiento de Claves**: Cada clave que creas en AWS KMS cuesta $1 USD al mes, prorrateado por hora. Este costo es el mismo para claves simétricas, asimétricas, HMAC, de varias regiones, claves con material de claves importado y claves con origen de AWS CloudHSM o un almacén de claves externo (XKS).
+
+2. **Nivel Gratuito**: AWS KMS ofrece un nivel gratuito de 20,000 solicitudes al mes, calculadas en todas las regiones donde el servicio está disponible. Las solicitudes a ciertas operaciones de API, como GenerateDataKeyPair y Sign, están excluidas del nivel gratuito.
+
+## Ejemplos de Precios
+
+- **Ejemplo de Amazon EBS**: Si utilizas AWS KMS para cifrar volúmenes de Amazon EBS, se te cobrará por las solicitudes de API enviadas a las claves de KMS utilizadas.
+
+## Analogía
+
+Piensa en las cuotas de servicio de AWS KMS como las reglas de uso de una biblioteca. Tienes un límite en la cantidad de libros (recursos) que puedes pedir prestados y en la cantidad de veces que puedes pedir ayuda al bibliotecario (solicitudes) por día.
+
+Este tipo de cuotas que se sobrepasa genera una excepción de tipo ThrowblingException, este error se solventa con un intente de retrocesso exponencial.
+- se puede manejar con la cache DEK del SDK para GenerateDataKey
+- O se solicita el aumento a travez de la API o de AWS SUpport.
+
+## Políticas de Clave KMS y Principals IAM
+
+### Políticas de Clave KMS
+
+**Políticas de clave KMS**: Son documentos JSON que definen los permisos y controlan el acceso a las claves de AWS KMS. Cada clave KMS debe tener una política de clave que determine quién tiene permiso para usar la clave y cómo debe usar dicho permiso.
+
+#### Tipos de Políticas de Clave
+
+1. **Política de clave predeterminada**: Se crea automáticamente cuando no se especifica una política al crear una clave KMS. Esta política otorga permisos al propietario de la cuenta para usar las políticas de IAM y gestionar la clave.
+2. **Política personalizada**: Puedes crear políticas personalizadas para definir permisos específicos y controlar el acceso a las claves KMS mediante la consola de AWS, la API de AWS KMS, o AWS CloudFormation.
+
+### Principals IAM
+
+**Principals IAM**: Son entidades que pueden realizar solicitudes para acciones u operaciones en recursos de AWS. Los principals incluyen usuarios IAM, roles IAM, usuarios federados, aplicaciones y servicios de AWS.
+
+#### Tipos de Principals
+
+1. **Usuarios IAM**: Identidades individuales que tienen permisos para interactuar con los recursos de AWS.
+2. **Roles IAM**: Identidades con permisos que pueden ser asumidas por usuarios, aplicaciones o servicios para realizar acciones específicas.
+3. **Usuarios Federados**: Usuarios que acceden a AWS mediante credenciales temporales proporcionadas por un proveedor de identidad externo.
+4. **Servicios de AWS**: Servicios como Amazon EC2 o Lambda que pueden asumir roles para realizar operaciones en otros recursos de AWS.
+
+### Analogía
+
+Piensa en las políticas de clave KMS como las reglas de acceso a una caja fuerte, donde defines quién puede abrirla y qué puede hacer con su contenido. Los principals IAM son las personas o entidades que tienen la llave para abrir la caja fuerte y realizar acciones con los recursos dentro.
+
