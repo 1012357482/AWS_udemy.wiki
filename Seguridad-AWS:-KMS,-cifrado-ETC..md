@@ -228,3 +228,78 @@ Este tipo de cuotas que se sobrepasa genera una excepción de tipo ThrowblingExc
 
 Piensa en las políticas de clave KMS como las reglas de acceso a una caja fuerte, donde defines quién puede abrirla y qué puede hacer con su contenido. Los principals IAM son las personas o entidades que tienen la llave para abrir la caja fuerte y realizar acciones con los recursos dentro.
 
+# AWS CloudHSM
+
+## Concepto y Definición
+
+**AWS CloudHSM**: Es un servicio que proporciona módulos de seguridad de hardware (HSM) en la nube de AWS. Un HSM es un dispositivo que realiza operaciones criptográficas y ofrece almacenamiento seguro para claves criptográficas.
+
+## Analogía
+
+Piensa en AWS CloudHSM como una caja fuerte digital en la nube. Esta caja fuerte no solo guarda tus llaves (claves criptográficas) de manera segura, sino que también realiza operaciones complejas de cifrado y descifrado por ti.
+
+## Casos de Uso
+
+1. **Cumplimiento Normativo**: Empresas que necesitan cumplir con estándares de seguridad pueden usar AWS CloudHSM para gestionar claves privadas que protegen datos altamente confidenciales.
+2. **Cifrado de Datos**: AWS CloudHSM se utiliza para cifrar y descifrar datos en tránsito y en reposo, asegurando que los datos estén protegidos en todo momento.
+3. **Procesamiento SSL/TLS**: Descarga el procesamiento de SSL/TLS para servidores web, reduciendo la carga computacional y mejorando la seguridad de las conexiones HTTPS.
+4. **Gestión de Claves de CA**: Protege las claves privadas de una autoridad certificadora (CA) y firma pedidos de certificados para actuar de manera segura como CA.
+5. **Cifrado Transparente de Datos (TDE)**: Utiliza AWS CloudHSM para almacenar la clave maestra de cifrado de TDE para bases de datos de Oracle.
+
+## Cómo se Usa
+
+1. **Configuración Inicial**: Crea una cuenta de AWS y accede a la consola de AWS CloudHSM.
+2. **Creación de Clústeres**: Configura clústeres de HSM en modo FIPS o no FIPS según tus necesidades de seguridad.
+3. **Generación y Gestión de Claves**: Utiliza las herramientas de línea de comandos de CloudHSM para crear usuarios, generar claves y proteger datos.
+4. **Integración con Aplicaciones**: Integra AWS CloudHSM en tus aplicaciones utilizando los SDKs proporcionados por AWS.
+
+## Para Qué Sirve
+
+AWS CloudHSM sirve para proporcionar un entorno seguro y controlado para realizar operaciones criptográficas y gestionar claves criptográficas. Ofrece alta disponibilidad, baja latencia y una raíz de confianza segura que automatiza la administración de los HSM.
+
+## Qué Soluciona
+
+AWS CloudHSM soluciona varios problemas relacionados con la seguridad de datos:
+
+1. **Seguridad de Claves**: Proporciona almacenamiento seguro para claves criptográficas, protegiéndolas de accesos no autorizados.
+2. **Cumplimiento Normativo**: Ayuda a las empresas a cumplir con regulaciones de seguridad como FIPS 140-2 y PCI DSS.
+3. **Rendimiento**: Mejora el rendimiento de aplicaciones que requieren operaciones criptográficas intensivas, como el procesamiento de SSL/TLS.
+
+## AWS CloudHSM
+AWS CloudHSM es un servicio que proporciona módulos de seguridad de hardware (HSM) de un solo inquilino, validados por FIPS 140-2 Nivel 32. Estos HSMs están bajo tu control en tu Amazon Virtual Private Cloud (VPC). Puedes generar y usar claves en tu HSM utilizando herramientas de línea de comandos de CloudHSM o SDKs compatibles con estándares como C, Java y OpenSSL2.
+
+## AWS KMS
+AWS KMS es un servicio de gestión de claves que facilita la creación, gestión y uso de claves criptográficas. AWS KMS está integrado de manera nativa con la mayoría de los servicios de AWS y es generalmente más fácil de usar y más económico de operar2.
+
+## Integración de AWS CloudHSM con AWS KMS
+- La integración se realiza mediante la creación de un custom key store en AWS KMS que está respaldado por un clúster de AWS CloudHSM.
+
+- Creación del Custom Key Store: Cuando creas una clave KMS en un custom key store, AWS KMS genera y almacena el material de la clave en un clúster de AWS CloudHSM que tú posees y gestionas.
+- Operaciones Criptográficas: Las operaciones criptográficas se realizan en los HSMs del clúster de CloudHSM.
+ - Esto proporciona un control adicional sobre el material de la clave y permite cumplir con requisitos de seguridad específicos.
+- Gestión de Claves: Puedes gestionar las claves KMS en el custom key store de la misma manera que gestionas cualquier clave KMS, utilizando la consola y las API de AWS KMS. Esto incluye la generación de claves de datos, el cifrado de datos y el uso de las claves con servicios de AWS que soportan claves gestionadas por el cliente.
+- Control y Auditoría: Tienes control total sobre el clúster de CloudHSM, incluyendo la creación y eliminación de HSMs y la gestión de respaldos1. Además, puedes auditar el uso de tus claves de manera independiente de AWS KMS o AWS CloudTrail.
+- Esta integración te permite aprovechar la conveniencia y la amplia integración de AWS KMS, mientras mantienes el control sobre los HSMs que almacenan el material de las claves.
+
+
+| Función | AWS KMS | AWS CloudHSM |
+|----------|----------|----------|
+| Alquiler   | multiinquilino   | un unico inquilino   |
+| Estandard    | FIPS 140-2 Level 2   | FIPS 140-2 Level 3   |
+| Claves maestras  | CMK Propia de aws  | CMK gestionada por el cliente   |
+|			| CMK administrada por AWS		|			|
+|			| CMK administrada por el cliente		|			|
+| Tipos de claves    | Simétrica  | Simétrica   |
+|			|	Asimétrica		|	Asimétrica		|
+|			|	Firma digital		|	Firma digital y hashing		|
+| Accesibilidad de clave    | Accesible en varias regiones de AWS   | Desplegada y gestionada en un VPC   |
+|			| No puede acceder a la claves fuera de la región en la que se crea	| Puede compartirse en VPC's(VPC Peering)			|
+| Aceleración criptográfica    | N/A   |  aceleración SSL/TLS  |
+|			|			|	Aceleración Oracle TDE		|
+| Acceso y autenticación    | AWS IAM   | Se crean usuarios y gestionan los permisos   |
+| Alta disponibilidad    | Servicio gestionado de AWS   | Añade varios HSM en diferentes AZ   |
+| Capacidad de auditoría    | CloudTrail   | CloudTrail   |
+|			|	CloudWatch		|	CloudWatch		|
+|			|			|	Soporte MFA		|
+| Nivel gratuito    | sí  | no   |
+
