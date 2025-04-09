@@ -303,3 +303,72 @@ AWS KMS es un servicio de gestión de claves que facilita la creación, gestión
 |			|			|	Soporte MFA		|
 | Nivel gratuito    | sí  | no   |
 
+ # AWS Systems Manager Parameter Store
+Propósito: Proporciona almacenamiento seguro y jerárquico para datos de configuración y secretos1. Es ideal para almacenar configuraciones de aplicaciones, credenciales y otros datos sensibles que necesitan ser accedidos de manera dinámica.
+
+Características:
+
+- Almacenamiento de Configuración: Almacena datos como contraseñas, cadenas de conexión a bases de datos, IDs de AMI y claves de licencia1.
+- Control de Acceso: Utiliza políticas de IAM para controlar el acceso a los parámetros1.
+- Versionado y Auditoría: Permite el versionado de parámetros y la auditoría de accesos1.
+- Integración: Se integra con otros servicios de AWS, como AWS Lambda y Amazon EC
+- SDK serveless escalable duradero y sencillo para este propósito.
+- Notificaciones con Amazon EventBridge
+- Integración con CloudFormation
+- El alamce de parámetros cifra y descifra con KMS
+- Se puede acceder a los parámetros del almacen de parámetros mediente  funciones Lambda.
+- Los parametros pueden tener un ttl
+
+# Parámetros Estándar y Avanzados en AWS Systems Manager Parameter Store
+
+## Parámetro Estándar
+
+**Parámetro Estándar**: Es el tipo de parámetro predeterminado en AWS Systems Manager Parameter Store. Los parámetros estándar son adecuados para la mayoría de las necesidades de configuración y almacenamiento de secretos.
+
+### Características
+
+1. **Tamaño Máximo**: Hasta 4 KB por parámetro.
+2. **Costo**: No tienen costo adicional.
+3. **Políticas de Parámetros**: No admiten políticas de parámetros.
+4. **Cifrado**: Utilizan AWS Key Management Service (KMS) para cifrar y descifrar valores de parámetros SecureString.
+
+## Parámetro Avanzado
+
+**Parámetro Avanzado**: Es un tipo de parámetro que ofrece capacidades adicionales y es adecuado para necesidades más complejas de configuración y almacenamiento de secretos.
+
+### Características
+
+1. **Tamaño Máximo**: Hasta 8 KB por parámetro.
+2. **Costo**: Tienen un costo adicional.
+3. **Políticas de Parámetros**: Admiten políticas de parámetros, lo que permite definir reglas como la expiración automática y la rotación de valores.
+4. **Cifrado**: Utilizan una forma de cifrado diferente y más avanzada que los parámetros estándar.
+
+## Analogía
+
+Piensa en los parámetros estándar como una libreta de notas básica donde puedes escribir información importante. Los parámetros avanzados son como una libreta de notas con características adicionales, como más espacio para escribir, la capacidad de establecer recordatorios y la opción de cifrar las notas de manera más segura.
+
+## Casos de Uso
+
+1. **Parámetros Estándar**:
+   - Almacenar configuraciones simples como nombres de bases de datos y URLs.
+   - Guardar claves API y otros datos de configuración que no superen los 4 KB.
+
+2. **Parámetros Avanzados**:
+   - Almacenar configuraciones y secretos que requieren más espacio, hasta 8 KB.
+   - Utilizar políticas de parámetros para gestionar la rotación y expiración de secretos.
+   - Almacenar datos que requieren un nivel de cifrado más avanzado.
+
+## Cómo se Usa
+
+1. **Creación de Parámetros**: Puedes crear parámetros estándar y avanzados en la consola de AWS Systems Manager, la AWS CLI, los SDKs de AWS, o AWS CloudFormation.
+2. **Cambio de Nivel**: Puedes cambiar un parámetro estándar a un parámetro avanzado en cualquier momento, pero no puedes revertir un parámetro avanzado a un parámetro estándar.
+
+## Para Qué Sirve
+
+Los parámetros estándar y avanzados en AWS Systems Manager Parameter Store sirven para proporcionar un almacenamiento seguro y centralizado para datos de configuración y secretos. Esto mejora la seguridad al separar los datos de configuración del código y facilita la gestión de estos datos en entornos de desarrollo y producción.
+
+## Qué Soluciona
+
+1. **Seguridad**: Proporciona almacenamiento seguro para datos sensibles, protegiéndolos de accesos no autorizados.
+2. **Centralización**: Facilita la gestión de configuraciones y secretos desde un único lugar, mejorando la eficiencia y reduciendo errores.
+3. **Automatización**: Permite la automatización de tareas de administración y configuración, mejorando la productividad.
