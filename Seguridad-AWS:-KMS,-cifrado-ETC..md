@@ -402,7 +402,7 @@ Los parámetros estándar y avanzados en AWS Systems Manager Parameter Store sir
 |-----------------------------------------|-----------------------------------------|----------------------------------------|
 | **Propósito Principal**                 | Almacenamiento y gestión de parámetros de configuración y secretos. | Gestión, recuperación y rotación de secretos. |
 | **Tipos de Datos**                      | Texto plano, datos cifrados.             | Credenciales de bases de datos, claves de API, tokens OAuth, etc. |
-| **Rotación Automática**                 | No soporta rotación automática.(se debe usar eventos cloud watch)          | Soporta rotación automática de secretos. |
+| **Rotación Automática**                 | No soporta rotación automática.(se debe usar eventos cloud watch y lambda)          | Soporta rotación automática de secretos. |
 | **Integración con Otros Servicios**     | Integrado con otros servicios de AWS como EC2, Lambda, etc. | Integrado con servicios como RDS, Redshift, DocumentDB, etc. |
 | **Control de Acceso**                   | Control granular mediante IAM.           | Control granular mediante IAM.         |
 | **Costos**                              | Sin costo adicional por uso básico.      | Costos basados en número de secretos y llamadas API. |
@@ -412,3 +412,31 @@ Los parámetros estándar y avanzados en AWS Systems Manager Parameter Store sir
 | **Escalabilidad**                       | Escalable y sin necesidad de gestionar servidores. | Escalable y sin necesidad de gestionar servidores. |
 |Cifrado |El cifrado KMS es opcional |El cifrado KMS  es obligatorio|
 |Precion|Economico |Mas costoso|
+
+## CloudWatch Logs -cifrado
+
+- Puedes cifrar logs de cludWatch con claves KMS
+- El cifrado se activa a nivel de grupo de logs, asociado un CMK a un grupo de logs, ya sea cuando creas el grupo de logs o después de que exista.
+- no se puede asociar una cmk a un grupo de logs utilizando la consola de cloudWatch
+- Se debe utilizar la API de logs de cludWatch:
+    - associate-kms-key: si el grupo de logs ya existe.
+    - create-log-group: si el grupo de logs aún no existe.
+
+## Seguridad CodeBuild
+
+- Para acceder a los recursos de la VPC, asegurese d eespecifiar una configuración de VPC para tu CodeBuild
+- Secretos en codeBuild
+    - No almacenarlos como texto plano en variables de entorno.
+    - En cambio las varibles de entorno se puede hacer referencia a los parámetros de Paramter Store.
+    - Las varibles tambien podrian hacer refernica a los secretos de secrets manager.
+
+## AWS Nitro Enclaves.
+
+- Siempre que se hable de procesamiento de datos sensibles, pensar en nitro enclave.
+- Procesa datos altamente sensibles en un entorno informático aislado.
+- Son maquinas virtuales totalmente aisladas reforzadas y alamten regisrindas
+    - No es un contenedor, ni almacenamiento persistenten, acceso interactivo , ni red externa.
+- Ayuda a reduri la superficie de ataque de la aplicacione de procesamiento de datos sennsibles.
+    - Declaración criptográfica: sólo el código autorizado puede ejecutarse en tu Enclve
+    -  sólo los enclaves pueden acceder a datos sensibles (integración con KMS)
+- Casos de uso: protección de claves privadas, procesamiento de tarjetas de crédito, cálculo seguro entre múltiples partes...
