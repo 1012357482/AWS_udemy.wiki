@@ -372,3 +372,43 @@ Los parámetros estándar y avanzados en AWS Systems Manager Parameter Store sir
 1. **Seguridad**: Proporciona almacenamiento seguro para datos sensibles, protegiéndolos de accesos no autorizados.
 2. **Centralización**: Facilita la gestión de configuraciones y secretos desde un único lugar, mejorando la eficiencia y reduciendo errores.
 3. **Automatización**: Permite la automatización de tareas de administración y configuración, mejorando la productividad.
+
+## Secrets Manager.
+
+- Servicio que administra, recupera y rota credenciales de base de datos , aplicaciones, tokens y claves de API y otros secretos 
+- Servicio que permite almacenar los secretos de forma segura y acceder a ellos de forma dinamica, cuando se necesiten.
+- Esto evita que se incluyan credenciales en el código fuente. 
+- Rotación de genración de secretos(Lambada)
+- Los secretos se cifran mediante KMS.
+- Pensado principalmente para la integración con RDS(MySQL, PostgresSQL,Aurora).
+- Se usa para usar secretos entre regiones(Réplicas de lectura sincronizadas con el secreto principal).
+
+## Secrets manager integración con cloudFormation
+
+- Facilita la creación y gestión de secretos dentro de las plantillas.
+- Esto se hace en la plantilla con el recurso AWS::SecretsManager::Secret en tu plantilla de CloudFormation
+- Para habilitar la rotación automática de secretos, puedes usar el recurso AWS::SecretsManager::RotationSchedule
+- utiliza dentro de la po.itca  el recuros ManageMasterUserPassword:true, para que la bd creee y gestione la clave y usuario
+- Usualmente se integra con RDS o aurora
+- Permite usar referencias dinamicas.
+- Las referencias dinámicas en AWS CloudFormation permiten acceder a credenciales o secretos que ya están almacenados en AWS Secrets Manager. No necesitas definir estos secretos directamente en tu plantilla de CloudFormation; en su lugar, puedes referenciarlos dinámicamente.
+
+-¿Cómo Funciona?
+    - Almacenamiento de Secretos: Primero, almacenas tus credenciales o secretos en AWS Secrets Manager.
+    - Referencia en CloudFormation: Luego, en tu plantilla de CloudFormation, utilizas la sintaxis de referencia dinámica para acceder a esos secretos.
+
+
+| **Característica**                      | **AWS Systems Manager Parameter Store** | **AWS Secrets Manager**                |
+|-----------------------------------------|-----------------------------------------|----------------------------------------|
+| **Propósito Principal**                 | Almacenamiento y gestión de parámetros de configuración y secretos. | Gestión, recuperación y rotación de secretos. |
+| **Tipos de Datos**                      | Texto plano, datos cifrados.             | Credenciales de bases de datos, claves de API, tokens OAuth, etc. |
+| **Rotación Automática**                 | No soporta rotación automática.(se debe usar eventos cloud watch)          | Soporta rotación automática de secretos. |
+| **Integración con Otros Servicios**     | Integrado con otros servicios de AWS como EC2, Lambda, etc. | Integrado con servicios como RDS, Redshift, DocumentDB, etc. |
+| **Control de Acceso**                   | Control granular mediante IAM.           | Control granular mediante IAM.         |
+| **Costos**                              | Sin costo adicional por uso básico.      | Costos basados en número de secretos y llamadas API. |
+| **Auditoría y Cumplimiento**            | Permite auditoría y control de acceso.   | Cumple con estándares de seguridad y auditoría. |
+| **Casos de Uso Comunes**                | Almacenamiento de configuraciones, AMI IDs, cadenas de conexión. | Gestión de credenciales, rotación de claves de API, almacenamiento seguro de secretos. |
+| **Referencias Dinámicas**               | Soporta referencias dinámicas.           | Soporta referencias dinámicas.         |
+| **Escalabilidad**                       | Escalable y sin necesidad de gestionar servidores. | Escalable y sin necesidad de gestionar servidores. |
+|Cifrado |El cifrado KMS es opcional |El cifrado KMS  es obligatorio|
+|Precion|Economico |Mas costoso|
